@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home 3D | Justin Nikolaus</title>
+  <meta name="description" content="Walk around a fictional two-story house, inspect both floors, and step inside with Home 3D, a browser viewer built by Justin Nikolaus.">
+  <link rel="canonical" href="https://justinnikolaus.com/new/home-3d.html">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="tour.css">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16">
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-HLSGHY8FP3"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-HLSGHY8FP3');
+  </script>
+  <style>
+    .tour-frame.home-room-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .home-room-pair img { width: 100%; height: auto; }
+    @media (max-width: 660px) { .tour-frame.home-room-pair { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="project-detail">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header container">
+    <a class="wordmark" href="./">Justin Nikolaus<span>.</span></a>
+    <a class="detail-back" href="./#project-home3d">All projects</a>
+  </header>
+  <main id="main" class="container detail-main tour-main">
+    <section class="detail-intro" aria-labelledby="project-title">
+      <p class="eyebrow">Interactive 3D walkthrough</p>
+      <h1 id="project-title">Home 3D</h1>
+      <p class="detail-lede">I wanted to see what a floor plan feels like from the doorway. I built a browser viewer so I could circle the house, lift off a floor, and walk through the front door at eye level. This tour uses a fictional two-story house.</p>
+    </section>
+    <figure class="tour-stop">
+      <div class="tour-frame">
+        <video controls playsinline muted preload="none" poster="assets/home-3d-exterior.jpg" width="1200" height="800" aria-label="Camera orbit around the outside of the fictional house">
+          <source src="assets/home-3d-exterior.mp4" type="video/mp4">
+          <a href="assets/home-3d-exterior.mp4">Watch the video</a>
+        </video>
+      </div>
+      <figcaption>I start outside. As I turn the model, I can follow the front path around the house and see where the windows meet the yard.</figcaption>
+    </figure>
+    <figure class="tour-stop">
+      <div class="tour-frame">
+        <img src="assets/home-3d-main-floor.webp" width="1280" height="800" alt="Main-floor cutaway with the dining table, blue kitchen island, sofa, and staircase visible" loading="lazy">
+      </div>
+      <figcaption>On the main floor I can see the whole route at once, from the front entry to the living room, past the dining table and into the kitchen.</figcaption>
+    </figure>
+    <figure class="tour-stop">
+      <div class="tour-frame">
+        <img src="assets/home-3d-second-floor.webp" width="1280" height="800" alt="Second-floor cutaway showing two bedrooms, a bathroom, an office, and the landing" loading="lazy">
+      </div>
+      <figcaption>One floor up, the same stair lands in a hall between the bedrooms, bathroom, and office.</figcaption>
+    </figure>
+    <figure class="tour-stop">
+      <div class="tour-frame">
+        <video controls playsinline muted preload="none" poster="assets/home-3d-walkthrough.jpg" width="1200" height="800" aria-label="First-person walkthrough from the entry into the living room">
+          <source src="assets/home-3d-walkthrough.mp4" type="video/mp4">
+          <a href="assets/home-3d-walkthrough.mp4">Watch the video</a>
+        </video>
+      </div>
+      <figcaption>Here I walk through the entry and turn toward the sofa. At eye level, the width of the doorway and the space around the furniture are easier to judge.</figcaption>
+    </figure>
+    <figure class="tour-stop">
+      <div class="tour-frame home-room-pair">
+        <img src="assets/home-3d-dining-room.webp" width="1280" height="800" alt="Dining table and chairs viewed at eye level with the living room beyond" loading="lazy">
+        <img src="assets/home-3d-office.webp" width="1280" height="800" alt="Window-side desk and bookcases in the upstairs office" loading="lazy">
+      </div>
+      <figcaption>I model the furniture as well as the walls. The dining table, window-side desk, and bookcases give each room a sense of scale.</figcaption>
+    </figure>
+    <p class="detail-return"><a href="./#project-home3d">Explore the other projects</a></p>
+  </main>
+</body>
+</html>

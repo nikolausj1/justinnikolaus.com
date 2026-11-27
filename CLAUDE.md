@@ -57,6 +57,10 @@ Verify a change before merging by opening the preview URL. For a quick local loo
 
 The 2026 Gallery (staged in `site/new/`) was designed with Codex as a static-site study in Dropbox at `_Projects/Justin/JustinNikolaus.com/homepage-layouts/` (its own git repo, `python3 build.py` builds `dist/`). The files in `site/new/` are that build output with the study-only parts removed: the noindex tag, the "Working draft" banner, the concept selector, and the `gallery.html` links. Edit the files in `site/new/` directly for live changes. If the study is rebuilt, re-apply those removals when porting. Project order, copy, and media sources are documented in the study's `content.json`, `project-asset-sources.json`, and `README.md`.
 
+### Refreshing AI coding activity
+
+Run `python3 tools/refresh_activity.py` on Justin’s Mac. It reuses the original study’s counting and pricing logic, reads both plain and zstd-compressed Codex sessions and local Claude Code logs, and updates the marked data regions in `site/new/index.html` and `site/new/token-activity.html`. The script requires `zstd`, `curl`, and the Dropbox `homepage-layouts` checkout. Pass `--study /path/to/homepage-layouts` if that folder moves. All intermediate usage records are held in a temporary directory.
+
 ### Animated project cards
 
 A card animates by adding `project-preview` to its `.project-media` element and placing a poster `<img>` plus a muted `<video data-project-preview loop preload="none">` inside it. The handler in `app.js` starts the clip when the card is half visible, loops it, and pauses it offscreen; `prefers-reduced-motion` shows the poster only. Clip rules: 3:2 frame (1200x800, or 1080x720), H.264 high profile, yuv420p, 30 fps, no audio stream, no added text or controls, poster is the exact first frame, 4 to 10 seconds, under about 1.6 MB. Cards with sample or fictional data carry a `sample-caption` span in the HTML, never text in the video. When a clip is replaced, give the new files a new name: the cache headers keep media for seven days.

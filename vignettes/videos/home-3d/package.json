@@ -1,0 +1,9 @@
+{
+  "name": "home-3d-tour",
+  "private": true,
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.104 preview",
+    "check": "npx --yes hyperframes@0.9.104 check",
+    "render": "npx --yes hyperframes@0.9.104 render"
+  }
+}

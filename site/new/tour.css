@@ -1,0 +1,93 @@
+/* Detail pages share the gallery's typography and keep original media proportions. */
+.tour-main {
+  --tour-surface: #f1f3f4;
+  --tour-inset: clamp(18px, 4vw, 48px);
+}
+
+.tour-main .detail-intro {
+  max-width: 800px;
+}
+
+.tour-stop {
+  margin: 0 0 clamp(38px, 6vw, 72px);
+}
+
+.tour-frame {
+  background: var(--tour-surface);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tour-frame img,
+.tour-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: auto;
+}
+
+.tour-portrait,
+.tour-pair,
+.tour-objects {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 48px);
+  padding: var(--tour-inset);
+}
+
+.tour-portrait > :is(img, video),
+.tour-pair > :is(img, video) {
+  width: auto;
+  max-height: 530px;
+  max-width: 100%;
+  margin: 0;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 3px 18px #17242f19;
+}
+
+.tour-pair > :is(img, video) {
+  max-width: calc(50% - clamp(6px, 2vw, 24px));
+}
+
+.tour-objects > img {
+  width: auto;
+  max-width: calc(50% - clamp(6px, 2vw, 24px));
+  max-height: 440px;
+  object-fit: contain;
+  margin: 0;
+}
+
+.tour-stop figcaption {
+  max-width: 72ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.tour-stop figcaption a {
+  color: var(--blue-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tour-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+@media (max-width: 520px) {
+  .tour-pair {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .tour-pair > :is(img, video) {
+    max-width: 100%;
+    max-height: 480px;
+  }
+}
