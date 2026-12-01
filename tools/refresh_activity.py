@@ -93,8 +93,7 @@ def update_site(study, data, site):
     payload = json.dumps(data, separators=(",", ":")).replace("<", r"\u003c")
     regions = {
         "index.html": {"table": table, "chart": chart, "days": str(active),
-                       "period": f"{start:%b %Y} – {end:%b %Y}",
-                       "price": view.money(data["totals"]["cost"]), "percent": f"{priced:.1f}%"},
+                       "period": f"{start:%b %Y} – {end:%b %Y}"},
         "token-activity.html": {"table": table, "pricing": pricing, "date": view.human(coverage["as_of"]),
                                 "coverage": f"{view.human(coverage['first_day'])} to {view.human(coverage['last_day'])}",
                                 "data": f'<script type="application/json" id="token-activity-data">{payload}</script>'},
