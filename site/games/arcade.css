@@ -1,0 +1,160 @@
+@font-face {
+  font-family: "Archivo Black";
+  src: url("./archivo-black-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  color: #eef2ff;
+  background: #0b1020;
+}
+
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, #143044 0%, transparent 42rem),
+    radial-gradient(ellipse at 100% 65%, #27182f 0%, transparent 32rem);
+}
+a { color: inherit; }
+
+.page {
+  width: min(65rem, 90%);
+  margin: 0 auto;
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  min-height: clamp(3.5rem, 6vw, 4.5rem);
+  border-bottom: 1px solid #ffffff24;
+}
+.home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.home:hover { text-decoration: underline; }
+.home img { filter: invert(1); }
+
+h1 {
+  margin: clamp(1.5rem, 3.5vw, 2.75rem) 0 clamp(1.2rem, 2.5vw, 1.75rem);
+  font: 400 clamp(2.75rem, 6.5vw, 4.75rem)/1 "Archivo Black", system-ui, sans-serif;
+  letter-spacing: -.06em;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f4f7ff;
+  border: 1px solid #394564;
+  border-radius: 1.25rem;
+  background: linear-gradient(165deg, #1d2744, #151c33);
+  box-shadow: 0 .75rem 2rem #03061355;
+  text-decoration: none;
+}
+.hockey { --accent: #4fd1ff; }
+.claw { --accent: #ff68c7; }
+
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: #0b1020;
+  border-bottom: 1px solid #ffffff1c;
+}
+
+.details {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: .65rem;
+  padding: clamp(1rem, 2vw, 1.6rem);
+}
+
+h2 {
+  width: fit-content;
+  margin: 0;
+  font-size: clamp(1.55rem, 3.2vw, 2.3rem);
+  line-height: 1.12;
+}
+.hockey h2 { font-weight: 800; letter-spacing: .01em; }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hockey h2 {
+    background: linear-gradient(90deg, #4fd1ff, #fff 50%, #ff905c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+.claw h2 {
+  font-family: ui-rounded, "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+.claw h2 span { color: #ff68c7; }
+
+.details p {
+  grid-column: 1 / -1;
+  margin: 0;
+  max-width: 42ch;
+  color: #bec8e2;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.play {
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .45rem 1.15rem;
+  border-radius: .8rem;
+  font-weight: 750;
+}
+.hockey .play {
+  color: #1a0a00;
+  background: linear-gradient(#ff986b, #ff7a45);
+  box-shadow: 0 3px 16px #ff7a452e;
+}
+.claw .play {
+  color: #2f0920;
+  border: 2px solid #ffc3ce;
+  background: linear-gradient(#ff99ac, #ef6589);
+  box-shadow: 0 3px 0 #7c1c3d, inset 0 1px #ffd9df;
+}
+
+a:focus-visible { outline: 3px solid #ffd66b; outline-offset: 4px; }
+@media (hover: hover) {
+  .game:hover { border-color: var(--accent); }
+}
+@media (max-width: 39rem) {
+  .games { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .hockey h2 { color: LinkText; }
+  .play { border: 1px solid ButtonText; }
+}
