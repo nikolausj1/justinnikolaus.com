@@ -48,6 +48,16 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/starter-demo",
+      "destination": "https://starter-demo.relay-proof.workers.dev/starter-demo"
+    },
+    {
+      "source": "/starter-demo/(.*)",
+      "destination": "https://starter-demo.relay-proof.workers.dev/starter-demo/$1"
+    }
+  ],
   "headers": [
     {
       "source": "/misc/:file(knob-jolly|knob-suck|work-baseball-card)",
@@ -105,6 +115,24 @@
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
         },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/starter-demo",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/starter-demo/(.*)",
+      "headers": [
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"

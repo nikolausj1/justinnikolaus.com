@@ -4,5 +4,6 @@ Disallow: /misc/
 Disallow: /google/
 Disallow: /new/
 Disallow: /claw/
+Disallow: /starter-demo/
 
 Sitemap: https://justinnikolaus.com/sitemap.xml
