@@ -56,6 +56,14 @@
     {
       "source": "/starter-demo/(.*)",
       "destination": "https://starter-demo.relay-proof.workers.dev/starter-demo/$1"
+    },
+    {
+      "source": "/secretsanta",
+      "destination": "https://secretsanta.relay-proof.workers.dev/secretsanta"
+    },
+    {
+      "source": "/secretsanta/(.*)",
+      "destination": "https://secretsanta.relay-proof.workers.dev/secretsanta/$1"
     }
   ],
   "headers": [
@@ -132,6 +140,24 @@
     },
     {
       "source": "/starter-demo/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/secretsanta",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/secretsanta/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
