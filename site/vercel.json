@@ -37,6 +37,11 @@
       "statusCode": 301
     },
     {
+      "source": "/trumpet",
+      "destination": "/trumpet/",
+      "statusCode": 301
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

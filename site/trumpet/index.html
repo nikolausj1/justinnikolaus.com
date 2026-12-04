@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trumpet Sheet Music for Beginners</title>
+  <meta name="description" content="Free beginner trumpet sheet music for B-flat trumpet, with valve fingering diagrams under every note plus note names and lyrics.">
+  <link rel="canonical" href="https://justinnikolaus.com/trumpet/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Trumpet Sheet Music for Beginners">
+  <meta property="og:description" content="Free beginner trumpet sheet music for B-flat trumpet, with valve fingering diagrams under every note plus note names and lyrics.">
+  <meta property="og:url" content="https://justinnikolaus.com/trumpet/">
+  <style>
+    :root {
+      --paper: #f7f3ea;
+      --card: #fffdf8;
+      --ink: #1c1a17;
+      --muted: #5c564c;
+      --rule: #e2dacb;
+      --brass: #9a6a14;
+      --brass-dark: #7a520c;
+      --focus: #1c1a17;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header {
+      padding: 72px 0 32px;
+    }
+    .eyebrow {
+      margin: 0 0 14px;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass-dark);
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(38px, 6vw, 56px);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
+    .rule {
+      width: 56px;
+      height: 3px;
+      margin: 22px 0 20px;
+      background: var(--brass);
+      border: 0;
+    }
+    .lede {
+      max-width: 40em;
+      margin: 0;
+      font-size: 19px;
+      color: var(--muted);
+    }
+    .howto {
+      max-width: 40em;
+      margin: 0 0 48px;
+      padding: 18px 22px;
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--brass);
+      border-radius: 4px;
+    }
+    .howto h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .howto p {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--muted);
+    }
+    .songs-heading {
+      margin: 0 0 20px;
+      padding-bottom: 10px;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--rule);
+    }
+    .grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px 32px;
+    }
+    @media (min-width: 600px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 960px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      display: block;
+      aspect-ratio: 8.5 / 11;
+      background: #fff;
+      border: 1px solid #d8cfbe;
+      border-radius: 2px;
+      box-shadow: 0 1px 2px rgba(40, 30, 10, 0.06), 0 6px 18px rgba(40, 30, 10, 0.08);
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .thumb:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 4px rgba(40, 30, 10, 0.08), 0 10px 24px rgba(40, 30, 10, 0.12);
+    }
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card h3 {
+      margin: 18px 0 2px;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .meta {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--brass-dark);
+      background: transparent;
+      border: 1.5px solid var(--brass);
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover {
+      background: #f1e6cf;
+    }
+    .btn-primary {
+      color: #fff;
+      background: var(--brass-dark);
+      border-color: var(--brass-dark);
+    }
+    .btn-primary:hover {
+      background: #5f3f08;
+      border-color: #5f3f08;
+    }
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    footer {
+      margin-top: 80px;
+      padding: 24px 0 48px;
+      border-top: 1px solid var(--rule);
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    footer p { margin: 0; }
+    footer a {
+      color: var(--ink);
+      text-underline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .thumb, .btn { transition: none; }
+      .thumb:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">For beginners</p>
+      <h1>Trumpet Sheet Music</h1>
+      <hr class="rule">
+      <p class="lede">Beginner songs written for B-flat trumpet, with a fingering diagram under every note and the note names and lyrics printed, so you can play before you can read music.</p>
+    </header>
+
+    <main>
+      <aside class="howto" aria-labelledby="howto-title">
+        <h2 id="howto-title">How to read the fingerings</h2>
+        <p>Each note has three circles. The top circle is valve 1, nearest the mouthpiece, and the bottom circle is valve 3, nearest the bell. Red means press the valve, white means leave it up, and all white means play with no valves pressed.</p>
+      </aside>
+
+      <section aria-labelledby="songs-title">
+        <h2 id="songs-title" class="songs-heading">Songs, easiest first</h2>
+        <ul class="grid">
+        <li class="card">
+          <a class="thumb" href="pdf/Hot_Cross_Buns.pdf" target="_blank" rel="noopener" aria-label="Open Hot Cross Buns sheet music (PDF)">
+            <img src="thumbs/hot-cross-buns.png" width="612" height="792" loading="lazy" alt="First page of Hot Cross Buns for beginner trumpet, with valve fingering diagrams under each note">
+          </a>
+          <h3>Hot Cross Buns</h3>
+          <p class="meta">Traditional <span aria-hidden="true">&middot;</span> 3 notes <span aria-hidden="true">&middot;</span> 1 page</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="pdf/Hot_Cross_Buns.pdf" target="_blank" rel="noopener">Open<span class="sr-only"> Hot Cross Buns PDF</span></a>
+            <a class="btn" href="pdf/Hot_Cross_Buns.pdf" download>Download<span class="sr-only"> Hot Cross Buns PDF</span></a>
+          </div>
+        </li>
+        <li class="card">
+          <a class="thumb" href="pdf/Mary_Had_a_Little_Lamb.pdf" target="_blank" rel="noopener" aria-label="Open Mary Had a Little Lamb sheet music (PDF)">
+            <img src="thumbs/mary-had-a-little-lamb.png" width="612" height="792" loading="lazy" alt="First page of Mary Had a Little Lamb for beginner trumpet, with valve fingering diagrams under each note">
+          </a>
+          <h3>Mary Had a Little Lamb</h3>
+          <p class="meta">Traditional <span aria-hidden="true">&middot;</span> C major <span aria-hidden="true">&middot;</span> 1 page</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="pdf/Mary_Had_a_Little_Lamb.pdf" target="_blank" rel="noopener">Open<span class="sr-only"> Mary Had a Little Lamb PDF</span></a>
+            <a class="btn" href="pdf/Mary_Had_a_Little_Lamb.pdf" download>Download<span class="sr-only"> Mary Had a Little Lamb PDF</span></a>
+          </div>
+        </li>
+        <li class="card">
+          <a class="thumb" href="pdf/Three_Blind_Mice.pdf" target="_blank" rel="noopener" aria-label="Open Three Blind Mice sheet music (PDF)">
+            <img src="thumbs/three-blind-mice.png" width="612" height="792" loading="lazy" alt="First page of Three Blind Mice for beginner trumpet, with valve fingering diagrams under each note">
+          </a>
+          <h3>Three Blind Mice</h3>
+          <p class="meta">Traditional <span aria-hidden="true">&middot;</span> Simplified rhythm <span aria-hidden="true">&middot;</span> 2 pages</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="pdf/Three_Blind_Mice.pdf" target="_blank" rel="noopener">Open<span class="sr-only"> Three Blind Mice PDF</span></a>
+            <a class="btn" href="pdf/Three_Blind_Mice.pdf" download>Download<span class="sr-only"> Three Blind Mice PDF</span></a>
+          </div>
+        </li>
+        <li class="card">
+          <a class="thumb" href="pdf/Happy_Birthday.pdf" target="_blank" rel="noopener" aria-label="Open Happy Birthday sheet music (PDF)">
+            <img src="thumbs/happy-birthday.png" width="612" height="792" loading="lazy" alt="First page of Happy Birthday for beginner trumpet, with valve fingering diagrams under each note">
+          </a>
+          <h3>Happy Birthday</h3>
+          <p class="meta">Traditional <span aria-hidden="true">&middot;</span> F major <span aria-hidden="true">&middot;</span> 1 page</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="pdf/Happy_Birthday.pdf" target="_blank" rel="noopener">Open<span class="sr-only"> Happy Birthday PDF</span></a>
+            <a class="btn" href="pdf/Happy_Birthday.pdf" download>Download<span class="sr-only"> Happy Birthday PDF</span></a>
+          </div>
+        </li>
+        <li class="card">
+          <a class="thumb" href="pdf/Space_Explorer_March.pdf" target="_blank" rel="noopener" aria-label="Open Space Explorer March sheet music (PDF)">
+            <img src="thumbs/space-explorer-march.png" width="612" height="792" loading="lazy" alt="First page of Space Explorer March for beginner trumpet, with valve fingering diagrams under each note">
+          </a>
+          <h3>Space Explorer March</h3>
+          <p class="meta">Original melody <span aria-hidden="true">&middot;</span> C major <span aria-hidden="true">&middot;</span> 1 page</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="pdf/Space_Explorer_March.pdf" target="_blank" rel="noopener">Open<span class="sr-only"> Space Explorer March PDF</span></a>
+            <a class="btn" href="pdf/Space_Explorer_March.pdf" download>Download<span class="sr-only"> Space Explorer March PDF</span></a>
+          </div>
+        </li>
+        <li class="card">
+          <a class="thumb" href="pdf/Jingle_Bells.pdf" target="_blank" rel="noopener" aria-label="Open Jingle Bells sheet music (PDF)">
+            <img src="thumbs/jingle-bells.png" width="612" height="792" loading="lazy" alt="First page of Jingle Bells for beginner trumpet, with valve fingering diagrams under each note">
+          </a>
+          <h3>Jingle Bells</h3>
+          <p class="meta">Traditional <span aria-hidden="true">&middot;</span> G major <span aria-hidden="true">&middot;</span> 2 pages</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="pdf/Jingle_Bells.pdf" target="_blank" rel="noopener">Open<span class="sr-only"> Jingle Bells PDF</span></a>
+            <a class="btn" href="pdf/Jingle_Bells.pdf" download>Download<span class="sr-only"> Jingle Bells PDF</span></a>
+          </div>
+        </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>Free for personal and classroom use. <a href="/">justinnikolaus.com</a></p>
+    </footer>
+  </div>
+</body>
+</html>

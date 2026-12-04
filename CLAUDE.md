@@ -30,6 +30,7 @@ Restructured 2026-11-08: the site used to live at the repo root. Before that, co
 | `deck/` | Slide deck |
 | `printer/` | The original desk printer page. Retired 2026-10-28: `vercel.json` redirects `/printer` to papertelegram.com, which replaced it. The files stay for history. |
 | `mosaic/` | Landing, privacy, and support pages for the Mosaic iOS app |
+| `trumpet/` | Beginner trumpet sheet music: `index.html` plus the PDFs in `pdf/` and first-page thumbnails in `thumbs/`. Added 2026-12-04. |
 | `robots.txt` | Disallows crawling of `/portfolio/` |
 | `google*.html` | Google Search Console verification files. Keep them. |
 | `vercel.json` | Cache headers and the `www` to apex redirect. Keep URLs as-is: no clean-URL rewriting, links are relative `.html` paths. |
