@@ -70,6 +70,7 @@ h1 {
 }
 .hockey { --accent: #4fd1ff; }
 .claw { --accent: #ff68c7; }
+.recroom { --accent: #e6c877; }
 
 .cover {
   display: block;
@@ -114,6 +115,12 @@ h2 {
   text-transform: uppercase;
 }
 .claw h2 span { color: #ff68c7; }
+.recroom h2 {
+  font-family: "Hoefler Text", Baskerville, Georgia, serif;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #e6c877;
+}
 
 .details p {
   grid-column: 1 / -1;
@@ -140,6 +147,12 @@ h2 {
   background: linear-gradient(#ff986b, #ff7a45);
   box-shadow: 0 3px 16px #ff7a452e;
 }
+.recroom .play {
+  color: #1a0f08;
+  border: 1px solid #8a6a26;
+  background: linear-gradient(#e6c877, #c9a24a);
+  box-shadow: 0 3px 0 #5a4418, inset 0 1px #f6e3a8;
+}
 .claw .play {
   color: #2f0920;
   border: 2px solid #ffc3ce;
@@ -151,10 +164,14 @@ a:focus-visible { outline: 3px solid #ffd66b; outline-offset: 4px; }
 @media (hover: hover) {
   .game:hover { border-color: var(--accent); }
 }
+@media (min-width: 62rem) {
+  .games { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  h2 { font-size: 1.75rem; }
+}
 @media (max-width: 39rem) {
   .games { grid-template-columns: 1fr; }
 }
 @media (forced-colors: active) {
-  .hockey h2 { color: LinkText; }
+  .hockey h2, .recroom h2 { color: LinkText; }
   .play { border: 1px solid ButtonText; }
 }
