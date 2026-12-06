@@ -2,6 +2,7 @@ import {ALL_PRIZES, PRIZES, buildPrize} from './catalog.js';
 import {TURN_SECONDS} from './contracts.js';
 import {bindMovementControls} from './movement-controls.js';
 import {loadPrizeModels, prizeTemplate} from './prize-models.js';
+import {createLandingSurprise} from './landing/surprise.js';
 import {createSodaSurprise, setCollectedSodaPose} from './soda-surprise.js';
 await loadPrizeModels(window.ClawBridge.ownedPrizeIds());
 // Adapted from Clawtastrophe, Trevor Riggle. Private family prototype.
@@ -727,16 +728,16 @@ function retainReturnedPrize(p,item){
  body.angularVelocity.copy(p.body.angularVelocity);body.sleepSpeedLimit=.09;body.sleepTimeLimit=.45;
  const prize={item,model,body,landed:false,impacts:0};
  if(ITEMS[p.kind].family==='soda')prize.sodaSurprise=createSodaSurprise(model,scene,ITEMS[p.kind].variant,reduced);
+ else prize.landingSurprise=createLandingSurprise({prize:ITEMS[p.kind],model,scene,center,size,floorY:returnFloor.position.y+returnFloor.shapes[0].halfExtents.y,reducedMotion:reduced});
  body.addEventListener('collide',e=>{const speed=Math.abs(e.contact.getImpactVelocityAlongNormal());
   if(speed>.55&&prize.impacts<3){prize.impacts++;sfx.thud()}});
  returnWorld.addBody(body);scene.add(model);returnedPrizes.push(prize);syncReturned(prize);
 }
 function syncReturned(prize){prize.model.position.copy(prize.body.position);prize.model.quaternion.copy(prize.body.quaternion)}
-function openLandedCans(){
- // Follow upward-facing contacts starting at the floor. A can may land on
- // another prize, brush a side wall, or fall alongside a second can.
+function triggerLandedSurprises(){
+ // Only a chain of upward support from the tray or a settled toy counts as a landing.
  const supported=new Set([returnFloor]);
- for(const p of returnedPrizes)if(p.landed)supported.add(p.body);
+ for(const p of returnedPrizes)if(p.landed && (p.sodaSurprise||p.landingSurprise)?.opened)supported.add(p.body);
  let count;
  do {
   count=supported.size;
@@ -746,8 +747,10 @@ function openLandedCans(){
   }
  }while(count!==supported.size);
  for(const prize of returnedPrizes){
-  if(prize.sodaSurprise && !prize.sodaSurprise.opened && supported.has(prize.body)){
-   prize.sodaSurprise.open();sfx.soda();
+  const effect=prize.sodaSurprise||prize.landingSurprise;
+  if(effect && !effect.opened && supported.has(prize.body)){
+   effect.open();
+   if(prize.sodaSurprise)sfx.soda();
   }
  }
 }
@@ -755,11 +758,14 @@ function updateReturned(dt){
  if(!returnedPrizes.length)return;
  returnWorld.step(dt);
  for(const prize of returnedPrizes){syncReturned(prize);prize.landed=prize.body.sleepState===CANNON.Body.SLEEPING}
- if(returnedPrizes.some(p=>p.sodaSurprise && !p.sodaSurprise.opened))openLandedCans();
- for(const prize of returnedPrizes)prize.sodaSurprise?.update(dt);
+ if(returnedPrizes.some(p=>!(p.sodaSurprise||p.landingSurprise)?.opened))triggerLandedSurprises();
+ for(const prize of returnedPrizes){
+  prize.sodaSurprise?.update(dt);
+  prize.landingSurprise?.update(dt,prize.landed);
+ }
 }
 function collectReturned(instanceId){const at=returnedPrizes.findIndex(p=>p.item.instanceId===instanceId);if(at<0)return;
- const [{model,body,sodaSurprise}]=returnedPrizes.splice(at,1);sodaSurprise?.dispose();returnWorld.removeBody(body);scene.remove(model);
+ const [{model,body,sodaSurprise,landingSurprise}]=returnedPrizes.splice(at,1);sodaSurprise?.dispose();landingSurprise?.dispose();returnWorld.removeBody(body);scene.remove(model);
  model.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
  for(const prize of returnedPrizes)prize.body.wakeUp();
 }
@@ -866,7 +872,7 @@ grabFocus();setTimeout(focusHint,300);
 
 
 const FOCI={claw:{t:BASE_T.clone(),az:Math.PI/4,el:.6,zoom:1}};
-let liftReveal=false,emptyReveal=false,cinemaMix=0;
+let liftReveal=false,emptyReveal=false,cinemaMix=0,landingFocus=0,landingPitch=.27;
 const cinemaTarget=new THREE.Vector3(),cinemaPosition=new THREE.Vector3();
 function cinematicShot(){
  if(returnedPrizes.length)return 'return';
@@ -894,8 +900,17 @@ function placeCam(dt=1/60){
   if(cam===camO&&Math.abs(camO.zoom-CV.zoom)>1e-4){camO.zoom=CV.zoom;camO.updateProjectionMatrix()}
  const shot=cinematicShot(),blend=1-Math.pow(reduced?.000001:.004,dt);
  cinemaMix+=(Number(!!shot)-cinemaMix)*blend;
+ if(shot!=='return')landingFocus=0;
  if(shot==='return'){
   cinemaTarget.set(-1.5,-1.22,1.62);cinemaPosition.set(-1.5,-.8,5.4);
+  const solo=returnedPrizes.length===1 && returnedPrizes[0];
+  const focus=!!(solo?.landingSurprise?.opened && !reduced);
+  landingFocus+=(Number(focus)-landingFocus)*(1-Math.exp(-7*dt));
+  if(focus)landingPitch=solo.landingSurprise.cameraPitch;
+  cinemaTarget.y+=(-1.43-cinemaTarget.y)*landingFocus;
+  cinemaTarget.z+=(1.65-cinemaTarget.z)*landingFocus;
+  cinemaPosition.y+=(-1.43+2.35*Math.sin(landingPitch)-cinemaPosition.y)*landingFocus;
+  cinemaPosition.z+=(1.65+2.35*Math.cos(landingPitch)-cinemaPosition.z)*landingFocus;
  }else if(shot){
   const chute=shot==='carry'&&['lower','release'].includes(C.state);
   cinemaTarget.set(head.position.x,head.position.y-.35,head.position.z);
