@@ -1,6 +1,6 @@
-// Single editable catalog. Geometry uses the reference's primitive descriptors;
-// all collision shapes are explicit low-count spheres, separate from decoration.
-export const PRIZES = [
+import {PRIZE_SERIES} from './prize-series.js';
+
+const originalPrizes = [
   ['snitch','Golden snitch','#FFD66B','✨',true],
   ['wand','Percy-style trident','#62CFEF','🔱'],
   ['hat','White barn owl','#FFF8EA','🦉'],
@@ -25,6 +25,8 @@ export const PRIZES = [
   id,name,dot,emoji,tricky,weight:tricky ? .35 : 1,
   description:tricky ? 'Tricky toy: its slippery shape can slip from the claw.' : 'A friendly collectible. Aim for the middle and give it a good grab.',
 }));
+
+export const PRIZES = [...originalPrizes, ...PRIZE_SERIES];
 
 export function buildPrize(id, {V,Hi,Bl,El,Cp,Bx,Co,Ey}) {
   const no = {phys:false};

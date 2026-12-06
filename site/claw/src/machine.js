@@ -1,5 +1,8 @@
 import {PRIZES, buildPrize} from './catalog.js';
+import {TURN_SECONDS} from './contracts.js';
 import {bindMovementControls} from './movement-controls.js';
+import {loadPrizeModels, prizeTemplate} from './prize-models.js';
+await loadPrizeModels();
 // Adapted from Clawtastrophe, Trevor Riggle. Private family prototype.
 // Retains original pendulum, kinematic head, hinged prongs, torque servos,
 // compound-body narrowphase optimization, mesh merge and camera behavior.
@@ -422,9 +425,10 @@ function detailPrize(kind,source){
   return parts;
 }
 
-function makePlush(kind,variant){
-  const K=ITEMS[kind],parts=detailPrize(kind,K.build());
-  const sph=[];
+function makePlush(kind){
+  const K=ITEMS[kind],template=prizeTemplate(kind);
+  const parts=template?[]:detailPrize(kind,K.build());
+  const sph=template?template.contacts.map(hit=>[hit.radius,hit.position.clone()]):[];
   for(const p of parts){
     if(p.phys===false)continue;
     if(p.t==='ball'||p.t==='hit')sph.push([p.r,p.p.clone()]);
@@ -437,7 +441,15 @@ function makePlush(kind,variant){
   if(kind==='gold-card')body.addShape(new CANNON.Box(new CANNON.Vec3(.105*SC,.011*SC,.15*SC)),new CANNON.Vec3(-com.x,.025*SC-com.y,-com.z));
   else for(const[r,pos]of sph)body.addShape(new CANNON.Sphere(r),new CANNON.Vec3(pos.x-com.x,pos.y-com.y,pos.z-com.z));
   body.collisionFilterGroup=GPL;body.collisionFilterMask=GS|GPL|GCL;body.sleepSpeedLimit=.22;body.sleepTimeLimit=.5;
-  const group=new THREE.Group(),inner=new THREE.Group();group.add(inner);
+  const group=new THREE.Group();
+  const visual=template?template.model.clone():buildPrimitiveVisual(kind,parts);
+  visual.scale.multiplyScalar(SC);visual.position.copy(com).multiplyScalar(-1);
+  group.add(visual);
+  return{id:++uid,kind,name:K.name,body,group,dot:K.dot};
+}
+
+function buildPrimitiveVisual(kind,parts){
+  const inner=new THREE.Group();
   const matOf=col=>prizeMat(kind,col);
   for(const p of parts){let m;const mat=p.mat?(()=>p.mat):matOf;
     if(p.t==='ball'){m=new THREE.Mesh(geoFor(p.r),mat(p.col));m.scale.setScalar(p.r);m.position.copy(p.p)}
@@ -456,8 +468,7 @@ function makePlush(kind,variant){
     else continue;
     m.castShadow=true;m.receiveShadow=true;inner.add(m);
   }
-  const merged=mergeGroup(inner);merged.scale.setScalar(SC);merged.position.copy(com).multiplyScalar(-1);group.remove(inner);group.add(merged);
-  return{id:++uid,kind,name:K.name,body,group,dot:K.dot};
+  return mergeGroup(inner);
 }
 // collapse a plush into one mesh per material: 90 plush stay at a few hundred draw calls
 function mergeGroup(root){
@@ -482,7 +493,11 @@ function spawnPlush(x,y,z,kind){
   p.body.position.set(x,y,z);const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(-.5,.5),rnd(0,6.28),rnd(-.5,.5)));p.body.quaternion.set(q.x,q.y,q.z,q.w);
   world.addBody(p.body);scene.add(p.group);plushes.push(p);return p;
 }
-function removePlush(p){world.removeBody(p.body);scene.remove(p.group);p.group.traverse(o=>{if(o.isMesh)o.geometry.dispose()});plushes=plushes.filter(q=>q!==p);wakeNear(p.body.position.x,p.body.position.z,1.3)}
+function releasePrizeGeometry(p){
+  // Cabinet copies from a GLB share the family's immutable mesh buffers.
+  if(!ITEMS[p.kind].family)p.group.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
+}
+function removePlush(p){world.removeBody(p.body);scene.remove(p.group);releasePrizeGeometry(p);plushes=plushes.filter(q=>q!==p);wakeNear(p.body.position.x,p.body.position.z,1.3)}
 function wakeNear(x,z,r){for(const q of plushes)if(q.body.sleepState===CANNON.Body.SLEEPING&&Math.hypot(q.body.position.x-x,q.body.position.z-z)<r)q.body.wakeUp()}
 function spawnSpot(m=1.72){let x,z,k=0;do{x=rnd(-m,m);z=rnd(-m,m);k++}while(k<40&&((x<-.85&&z>.85)||Math.hypot(x-C.tx,z-C.tz)<.7));return[x,z]}
 const inChute=(x,z)=>x<-1&&z>1;
@@ -627,7 +642,7 @@ function play(){
  if(returnedPrizes.length){B.requestRetrieval?.();return}
  if(B.profile().money<1){B.navigateATM();return}
  try{turnId=B.beginTurn();wonObjects.clear()}catch(e){B.reportError(e);return}
- C.strong=true;C.Vp=48;C.Vc=46;C.timer=30;C.lastTick=99;C.wins=0;C.held=0;
+ C.strong=true;C.Vp=48;C.Vc=46;C.timer=TURN_SECONDS;C.lastTick=99;C.wins=0;C.held=0;
  sfx.coin();setState('ready');say('Your turn! Line up, then DROP.');
 }
 function drop(){if(C.state!=='ready')return;
@@ -664,7 +679,7 @@ function thumbOf(p){
 }
 
 const thumbCache={};
-function thumbFor(kind){if(thumbCache[kind])return thumbCache[kind];const p=makePlush(kind);const image=thumbOf(p);p.group.traverse(o=>{if(o.isMesh)o.geometry.dispose()});return thumbCache[kind]=image}
+function thumbFor(kind){if(thumbCache[kind])return thumbCache[kind];const p=makePlush(kind);const image=thumbOf(p);releasePrizeGeometry(p);return thumbCache[kind]=image}
 function win(p){if(wonObjects.has(p.id)||!turnId)return;
  let item;try{item=B.awardPrize(p.kind,thumbFor(p.kind),`${turnId}:${p.id}`)}catch(e){failed=true;B.reportError(e);return}
  wonObjects.add(p.id);C.wins++;sfx.win(ITEMS[p.kind].tricky?'prize':'normal');
@@ -781,7 +796,7 @@ function simStep(){
   logic(DT);if(failed)return;restockT-=DT;
   const target=S.stock;
   if(stocking){
-    if(plushes.length<target&&restockT<=0){for(let i=0;i<3&&plushes.length<target;i++){const[x,z]=spawnSpot();spawnPlush(x,rnd(2.4,3.4),z,plushes.length<20?KIND_KEYS[plushes.length]:undefined)}restockT=.09;say(`Stocking the machine · ${plushes.length}/${target}`)}
+    if(plushes.length<target&&restockT<=0){for(let i=0;i<3&&plushes.length<target;i++){const[x,z]=spawnSpot();spawnPlush(x,rnd(2.4,3.4),z,KIND_KEYS[plushes.length])}restockT=.09;say(`Stocking the machine · ${plushes.length}/${target}`)}
     if(plushes.length>=target){stockDoneT+=DT;if(stockDoneT>2.4){stocking=false;say('Ready to play. Earn tokens at the MATH ATM!')}}
   }else if(!plushes.length&&C.state==='idle'){stocking=true;stockDoneT=0}
 }
@@ -947,7 +962,11 @@ const api={
  refreshHUD(){hudCache='';hud()},pauseForError(){failed=true;clearKeys()},isBusy:()=>C.state!=='idle',drop,thumbnail:thumbFor,sound(kind){initAudio();(sfx[kind]||sfx.cash)()},resize,
  collectReturned,returned:()=>returnedPrizes.map(p=>p.item),
  tokenInsertPoint(){const v=new THREE.Vector3(.65,-.58,2.31).project(cinemaMix>.001?camP:cam),r=canvas.getBoundingClientRect();return{x:r.left+(v.x*.5+.5)*r.width,y:r.top+(-v.y*.5+.5)*r.height}},
- createPrizeModel(kind){return makePlush(kind).group},
+ createPrizeModel(kind){
+   const model=makePlush(kind).group;
+   if(ITEMS[kind].family)model.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone()});
+   return model;
+ },
  retry(){failed=false;last=performance.now()}
 };
 preset((S.cameraPreset||'Iso').toLowerCase());

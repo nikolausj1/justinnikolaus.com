@@ -6,6 +6,7 @@ const $=id=>document.getElementById(id), names={vinny:'Vinny',chase:'Chase'};
 const qaMode=new URLSearchParams(location.search).has('qa');
 const storage={getItem:k=>localStorage.getItem(qaMode?k+'-qa':k),setItem:(k,v)=>localStorage.setItem(qaMode?k+'-qa':k,v)};
 const catalog=Object.fromEntries(PRIZES.map(p=>[p.id,p]));
+$('designCount').textContent=PRIZES.length+' prize designs';
 let store,machine,viewer,screen='start',question,input='',questionTimer,toastTimer;
 let pendingATMRewards=0;const atmFlights=new Set();
 let turnId=null,turnState='idle',page=0,inspection=null,inspectionNew=false,loading=false,justShelved=null;
@@ -141,7 +142,7 @@ function inspect(item,isNew=false){
 function orderedRoomItems(){const p=store.profile(),positions=new Map(p.placements.map(s=>[s.instanceId,s.page*12+s.slot]));return p.collection.slice().sort((a,b)=>(positions.get(a.instanceId)??Infinity)-(positions.get(b.instanceId)??Infinity))}
 function renderRoom(){
  const p=store.profile(),items=orderedRoomItems(),pageCount=Math.max(1,Math.ceil(items.length/ROOM_PAGE_SIZE));page=Math.max(0,Math.min(page,pageCount-1));
- $('roomTitle').textContent=`${names[p.id]}’s Room`;$('uniqueCount').textContent=`${new Set(items.map(i=>i.prizeId)).size} / 20 designs`;
+ $('roomTitle').textContent=`${names[p.id]}’s Room`;$('uniqueCount').textContent=`${new Set(items.map(i=>i.prizeId)).size} / ${PRIZES.length} designs`;
  $('prevPage').disabled=page===0;$('nextPage').disabled=page===pageCount-1;$('pageNumber').textContent=`Shelf ${page+1} of ${pageCount}`;$('emptyRoom').hidden=!!items.length;
  const shelf=$('shelf');shelf.replaceChildren();
  for(const item of items.slice(page*ROOM_PAGE_SIZE,(page+1)*ROOM_PAGE_SIZE)){

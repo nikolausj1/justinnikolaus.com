@@ -1,5 +1,5 @@
 /** Shared worker contract. Plain ES modules; reference machine accesses window.ClawBridge.
- * catalog.js exports PRIZES (20 objects {id,name,dot,tricky,weight,emoji}) and buildPrize(id, tools).
+ * catalog.js exports PRIZES (objects {id,name,dot,tricky,weight,emoji}) and buildPrize(id, tools).
  * tools: {V,Hi,Bl,El,Cp,Bx,Co,Ey}; buildPrize returns primitive descriptors used by reference makePlush.
  * state.js exports createStore(storage), generateQuestion(profileId,rng,previous).
  * store API: snapshot(), select(id), profile(), answer(question, value), beginTurn(),
@@ -18,7 +18,7 @@
  */
 export const SAVE_KEY='claw-game-v1';
 export const PROFILE_IDS=['vinny','chase'];
-export const TURN_SECONDS=20;
+export const TURN_SECONDS=30;
 export const SHELF_SLOTS=12;
 // Prize journey extension. A persisted award reaches the shelf automatically.
 // store.autoShelf() fills unused slots for both profiles without moving existing toys.
