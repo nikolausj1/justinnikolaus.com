@@ -1,8 +1,9 @@
-import {PRIZES, buildPrize} from './catalog.js';
+import {ALL_PRIZES, PRIZES, buildPrize} from './catalog.js';
 import {TURN_SECONDS} from './contracts.js';
 import {bindMovementControls} from './movement-controls.js';
 import {loadPrizeModels, prizeTemplate} from './prize-models.js';
-await loadPrizeModels();
+import {createSodaSurprise, setCollectedSodaPose} from './soda-surprise.js';
+await loadPrizeModels(window.ClawBridge.ownedPrizeIds());
 // Adapted from Clawtastrophe, Trevor Riggle. Private family prototype.
 // Retains original pendulum, kinematic head, hinged prongs, torque servos,
 // compound-body narrowphase optimization, mesh merge and camera behavior.
@@ -46,6 +47,7 @@ const sfx={
   thud(){tone(120,.1,'sine',.2,60)},
   glass(){tone(2600,.05,'sine',.08);tone(1900,.12,'sine',.05,null,.02);noise(.04,.12,6000)},
   pop(){tone(900,.08,'sine',.1,300);noise(.05,.1,3000)},
+  soda(){tone(1750,.035,'triangle',.13,680);noise(.045,.19,3800);noise(.38,.24,5600,.045);noise(.19,.07,3200,.37)},
   boom(){noise(2.2,1.2,120,0,null,'lowpass');noise(1.2,.6,900);tone(70,1.6,'sine',.6,25);for(let i=0;i<14;i++)tone(rnd(1800,4200),rnd(.05,.2),'sine',.07,null,rnd(.05,1.2))},
   squeak(){const f=rnd(900,1600);tone(f,.12,'sine',.08,f*1.6)}
 };
@@ -275,8 +277,8 @@ const S2=[-1,1];
 
 const Bx=(s,p,col,rot=[0,0,0],o={})=>({t:'box',s:V(...s),p:V(...p),col,rot,phys:false,...o});
 const tools={V,Hi,Bl,El,Cp,Bx,Co,Ey};
-const ITEMS=Object.fromEntries(PRIZES.map(p=>[p.id,{...p,w:p.weight,mass:p.tricky?.45:.3,scale:1.9,build:()=>buildPrize(p.id,tools)}]));
-const KIND_KEYS=Object.keys(ITEMS),ITEM_SCALE=1.9;
+const ITEMS=Object.fromEntries(ALL_PRIZES.map(p=>[p.id,{...p,w:p.weight,mass:p.tricky?.45:.3,scale:1.9,build:()=>buildPrize(p.id,tools)}]));
+const KIND_KEYS=PRIZES.map(p=>p.id),ITEM_SCALE=1.9;
 
 const sphereGeo=new THREE.SphereGeometry(1,24,18),sphereLo=new THREE.SphereGeometry(1,9,7);
 const geoFor=r=>r<.06?sphereLo:sphereGeo;
@@ -679,7 +681,9 @@ function thumbOf(p){
 }
 
 const thumbCache={};
-function thumbFor(kind){if(thumbCache[kind])return thumbCache[kind];const p=makePlush(kind);const image=thumbOf(p);releasePrizeGeometry(p);return thumbCache[kind]=image}
+function thumbFor(kind){if(thumbCache[kind])return thumbCache[kind];const p=makePlush(kind);
+ if(ITEMS[kind].family==='soda')setCollectedSodaPose(p.group);
+ const image=thumbOf(p);releasePrizeGeometry(p);return thumbCache[kind]=image}
 function win(p){if(wonObjects.has(p.id)||!turnId)return;
  let item;try{item=B.awardPrize(p.kind,thumbFor(p.kind),`${turnId}:${p.id}`)}catch(e){failed=true;B.reportError(e);return}
  wonObjects.add(p.id);C.wins++;sfx.win(ITEMS[p.kind].tricky?'prize':'normal');
@@ -697,8 +701,8 @@ const returnToy=new CANNON.Material('return-toy'),returnTray=new CANNON.Material
 returnWorld.addContactMaterial(new CANNON.ContactMaterial(returnToy,returnTray,{friction:.48,restitution:.18}));
 returnWorld.addContactMaterial(new CANNON.ContactMaterial(returnToy,returnToy,{friction:.55,restitution:.08}));
 function returnWall(x,y,z,hx,hy,hz){const b=new CANNON.Body({mass:0,material:returnTray});
- b.addShape(new CANNON.Box(new CANNON.Vec3(hx,hy,hz)));b.position.set(x,y,z);returnWorld.addBody(b)}
-returnWall(-1.5,-1.89,1.62,.49,.08,.62);
+ b.addShape(new CANNON.Box(new CANNON.Vec3(hx,hy,hz)));b.position.set(x,y,z);returnWorld.addBody(b);return b}
+const returnFloor=returnWall(-1.5,-1.89,1.62,.49,.08,.62);
 returnWall(-2.02,-1.05,1.62,.03,.85,.62);
 returnWall(-.98,-1.05,1.62,.03,.85,.62);
 returnWall(-1.5,-1.05,.98,.5,.85,.03);
@@ -722,18 +726,40 @@ function retainReturnedPrize(p,item){
  body.velocity.set(clamp(p.body.velocity.x,-.3,.3),Math.min(-.5,p.body.velocity.y),.35);
  body.angularVelocity.copy(p.body.angularVelocity);body.sleepSpeedLimit=.09;body.sleepTimeLimit=.45;
  const prize={item,model,body,landed:false,impacts:0};
+ if(ITEMS[p.kind].family==='soda')prize.sodaSurprise=createSodaSurprise(model,scene,ITEMS[p.kind].variant,reduced);
  body.addEventListener('collide',e=>{const speed=Math.abs(e.contact.getImpactVelocityAlongNormal());
   if(speed>.55&&prize.impacts<3){prize.impacts++;sfx.thud()}});
  returnWorld.addBody(body);scene.add(model);returnedPrizes.push(prize);syncReturned(prize);
 }
 function syncReturned(prize){prize.model.position.copy(prize.body.position);prize.model.quaternion.copy(prize.body.quaternion)}
+function openLandedCans(){
+ // Follow upward-facing contacts starting at the floor. A can may land on
+ // another prize, brush a side wall, or fall alongside a second can.
+ const supported=new Set([returnFloor]);
+ for(const p of returnedPrizes)if(p.landed)supported.add(p.body);
+ let count;
+ do {
+  count=supported.size;
+  for(const {bi,bj,ni} of returnWorld.contacts){
+   if(ni.y>.35 && supported.has(bi))supported.add(bj);
+   if(ni.y<-.35 && supported.has(bj))supported.add(bi);
+  }
+ }while(count!==supported.size);
+ for(const prize of returnedPrizes){
+  if(prize.sodaSurprise && !prize.sodaSurprise.opened && supported.has(prize.body)){
+   prize.sodaSurprise.open();sfx.soda();
+  }
+ }
+}
 function updateReturned(dt){
  if(!returnedPrizes.length)return;
  returnWorld.step(dt);
  for(const prize of returnedPrizes){syncReturned(prize);prize.landed=prize.body.sleepState===CANNON.Body.SLEEPING}
+ if(returnedPrizes.some(p=>p.sodaSurprise && !p.sodaSurprise.opened))openLandedCans();
+ for(const prize of returnedPrizes)prize.sodaSurprise?.update(dt);
 }
 function collectReturned(instanceId){const at=returnedPrizes.findIndex(p=>p.item.instanceId===instanceId);if(at<0)return;
- const [{model,body}]=returnedPrizes.splice(at,1);returnWorld.removeBody(body);scene.remove(model);
+ const [{model,body,sodaSurprise}]=returnedPrizes.splice(at,1);sodaSurprise?.dispose();returnWorld.removeBody(body);scene.remove(model);
  model.traverse(o=>{if(o.isMesh)o.geometry.dispose()});
  for(const prize of returnedPrizes)prize.body.wakeUp();
 }
@@ -964,6 +990,7 @@ const api={
  tokenInsertPoint(){const v=new THREE.Vector3(.65,-.58,2.31).project(cinemaMix>.001?camP:cam),r=canvas.getBoundingClientRect();return{x:r.left+(v.x*.5+.5)*r.width,y:r.top+(-v.y*.5+.5)*r.height}},
  createPrizeModel(kind){
    const model=makePlush(kind).group;
+   if(ITEMS[kind].family==='soda')setCollectedSodaPose(model);
    if(ITEMS[kind].family)model.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone()});
    return model;
  },

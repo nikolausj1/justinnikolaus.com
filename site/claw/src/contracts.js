@@ -1,5 +1,5 @@
 /** Shared worker contract. Plain ES modules; reference machine accesses window.ClawBridge.
- * catalog.js exports PRIZES (objects {id,name,dot,tricky,weight,emoji}) and buildPrize(id, tools).
+ * catalog.js exports PRIZES for stocking, ALL_PRIZES for saved collections, and buildPrize(id, tools).
  * tools: {V,Hi,Bl,El,Cp,Bx,Co,Ey}; buildPrize returns primitive descriptors used by reference makePlush.
  * state.js exports createStore(storage), generateQuestion(profileId,rng,previous).
  * store API: snapshot(), select(id), profile(), answer(question, value), beginTurn(),
@@ -12,7 +12,7 @@
  * profile: {id,money,initialized,collection:[{instanceId,prizeId,wonAt,thumbnail}],placements,completedPlays,pendingTurn,settledTurnIds}.
  * settledTurnIds makes finish/refund idempotent across retries and reloads.
  * room/ATM/shell owner is lead. Machine bridge uses:
- * window.ClawBridge={profile(), beginTurn(), awardPrize(id,thumb,eventId), finishTurn(), settings(), saveSettings(patch),
+ * window.ClawBridge={profile(), ownedPrizeIds(), beginTurn(), awardPrize(id,thumb,eventId), finishTurn(), settings(), saveSettings(patch),
  * navigateATM(), reportError(error), onMachineReady(api), onTurnState(state)}.
  * machine api: {setProfile(),setVisible(bool),isBusy(),drop(),thumbnail(kind),sound(kind),resize()}.
  */

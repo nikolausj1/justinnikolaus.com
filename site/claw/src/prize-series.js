@@ -88,7 +88,7 @@ const families = [
     ],
   },
   {
-    family: 'submarine', collection: 2, emoji: '🛟', span: .35,
+    family: 'submarine', retired: true, collection: 2, emoji: '🛟', span: .35,
     colors: [
       ['frog', 'Frog explorer submarine', '#F3C62E', {}, 'A frog peers out of the porthole on a yellow exploration sub.'],
       ['octopus', 'Octopus rescue submarine', '#F47F70', {}, 'A little octopus pilots a coral rescue sub with a raised periscope.'],
@@ -96,7 +96,7 @@ const families = [
     ],
   },
   {
-    family: 'mimic', collection: 2, emoji: '💎', span: .32,
+    family: 'mimic', retired: true, collection: 2, emoji: '💎', span: .32,
     colors: [
       ['pirate', 'Pirate gold mimic chest', '#C88F3B', {}, 'Turn the wooden treasure chest around to see the feet, teeth and tongue.'],
       ['ice', 'Ice crystal mimic chest', '#82CFE8', {}, 'Icy crystals grow from the lid of this little fanged treasure chest.'],
@@ -159,11 +159,21 @@ const families = [
       ['peppermint', 'Santa’s peppermint sleigh', '#62AB7A', {}, 'Striped candy-cane runners curve beneath a green sleigh full of parcels.'],
     ],
   },
+  {
+    family: 'soda', collection: 4, emoji: '🥤', span: .31,
+    colors: [
+      ['coke', 'Coca-Cola', '#D5202A', {}, 'A red Coca-Cola can with white script. Its silver tab pops when it lands in the prize chute.'],
+      ['sprite', 'Sprite', '#178746', {}, 'A green Sprite can that sprays a fizzy burst of lemon-lime soda when it lands.'],
+      ['root-beer', 'A&W Root Beer', '#934827', {}, 'An A&W can that opens with a burst of root beer and creamy foam.'],
+      ['fanta', 'Fanta Orange', '#FF851E', {}, 'A bright orange Fanta can with a silver pull tab and a splash of orange soda inside.'],
+      ['dr-pepper', 'Dr Pepper', '#841631', {}, 'A deep red Dr Pepper can that lets out a fizzy spray when it hits the return tray.'],
+    ],
+  },
 ];
 
-export const PRIZE_SERIES = families.flatMap(({family, collection = 1, emoji, span, description, colors}) =>
+export const PRIZE_SERIES = families.flatMap(({family, collection = 1, retired = false, emoji, span, description, colors}) =>
   colors.map(([variant, name, dot, palette, variantDescription]) => Object.freeze({
     id: family + '-' + variant, family, variant, collection, name, dot, emoji, description: variantDescription ?? description,
-    span, palette, tricky: false, weight: 1,
+    span, palette, retired, tricky: false, weight: 1,
   }))
 );

@@ -53,9 +53,10 @@ export function preparePrizeModel(prize, source) {
   return {model, contacts};
 }
 
-export function loadPrizeModels() {
+export function loadPrizeModels(ownedIds = new Set()) {
   if (loading) return loading;
-  const families = [...new Set(PRIZE_SERIES.map(prize => prize.family))];
+  const needed = PRIZE_SERIES.filter(prize => !prize.retired || ownedIds.has(prize.id));
+  const families = [...new Set(needed.map(prize => prize.family))];
   const loader = new THREE.GLTFLoader();
   const remaining = families.values();
   async function loadFamilies() {
@@ -67,7 +68,7 @@ export function loadPrizeModels() {
       } catch (cause) {
         throw new Error('A prize model could not load (' + family + '). Check your connection and retry.', {cause});
       }
-      for (const prize of PRIZE_SERIES.filter(p => p.family === family)) {
+      for (const prize of needed.filter(p => p.family === family)) {
         templates.set(prize.id, preparePrizeModel(prize, asset.scene));
       }
     }

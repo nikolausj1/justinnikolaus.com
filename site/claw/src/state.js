@@ -1,8 +1,9 @@
-import { PRIZES } from './catalog.js';
+import { ALL_PRIZES, PRIZES } from './catalog.js';
 import { PROFILE_IDS, SAVE_KEY, SHELF_SLOTS } from './contracts.js';
 
 const SCHEMA_VERSION = 1;
-const CATALOG_IDS = new Set(PRIZES.map((prize) => prize.id));
+const CATALOG_IDS = new Set(ALL_PRIZES.map((prize) => prize.id));
+const AWARDABLE_IDS = new Set(PRIZES.map((prize) => prize.id));
 const SETTINGS_DEFAULTS = Object.freeze({
   musicMuted: false,
   effectsMuted: false,
@@ -288,6 +289,7 @@ export function createStore(storage = globalThis.localStorage) {
       if (p.settledTurnIds.includes(turnId)) return null;
       if (!p.pendingTurn || p.pendingTurn.turnId !== turnId) throw new StoreError('TURN_INVALID', 'Prize award does not match the active turn.');
       if (p.pendingTurn.awards.includes(awardId)) return p.collection.find((item) => item.awardId === awardId) ?? null;
+      if (!AWARDABLE_IDS.has(prizeId)) throw new StoreError('PRIZE_INVALID', `Prize is retired: ${prizeId}.`);
       const item = { instanceId: awardId, awardId, prizeId, wonAt: new Date().toISOString(), thumbnail };
       commit((draft) => {
         const target = draft.profiles[selectedId];

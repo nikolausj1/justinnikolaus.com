@@ -26,7 +26,8 @@ const originalPrizes = [
   description:tricky ? 'Tricky toy: its slippery shape can slip from the claw.' : 'A friendly collectible. Aim for the middle and give it a good grab.',
 }));
 
-export const PRIZES = [...originalPrizes, ...PRIZE_SERIES];
+export const ALL_PRIZES = [...originalPrizes, ...PRIZE_SERIES];
+export const PRIZES = ALL_PRIZES.filter(prize => !prize.retired);
 
 export function buildPrize(id, {V,Hi,Bl,El,Cp,Bx,Co,Ey}) {
   const no = {phys:false};

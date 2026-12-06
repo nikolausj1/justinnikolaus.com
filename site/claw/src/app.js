@@ -1,11 +1,11 @@
 import {createStore, generateQuestion} from './state.js';
-import {PRIZES} from './catalog.js';
+import {ALL_PRIZES, PRIZES} from './catalog.js';
 import {ROOM_PAGE_SIZE} from './contracts.js';
 import {createPrizeViewer} from './prize-viewer.js';
 const $=id=>document.getElementById(id), names={vinny:'Vinny',chase:'Chase'};
 const qaMode=new URLSearchParams(location.search).has('qa');
 const storage={getItem:k=>localStorage.getItem(qaMode?k+'-qa':k),setItem:(k,v)=>localStorage.setItem(qaMode?k+'-qa':k,v)};
-const catalog=Object.fromEntries(PRIZES.map(p=>[p.id,p]));
+const catalog=Object.fromEntries(ALL_PRIZES.map(p=>[p.id,p]));
 $('designCount').textContent=PRIZES.length+' prize designs';
 let store,machine,viewer,screen='start',question,input='',questionTimer,toastTimer;
 let pendingATMRewards=0;const atmFlights=new Set();
@@ -90,6 +90,7 @@ function updateRetrieval(){
 }
 window.ClawBridge={
  profile:()=>store.profile(),settings:()=>store.snapshot().deviceSettings,
+ ownedPrizeIds:()=>new Set(Object.values(store.snapshot().profiles).flatMap(p=>p.collection.map(item=>item.prizeId))),
  beginTurn(){const source=$('tokenPile').lastElementChild?.getBoundingClientRect?.();turnId=store.beginTurn();refresh();animateTokenSpend(source);return turnId},
  awardPrize(id,thumb,eventId){return store.awardPrize(turnId,id,thumb,eventId)},
  finishTurn(){const result=store.finishTurn(turnId);turnId=null;return result},
@@ -134,7 +135,9 @@ function retrieve(instanceId){
 function inspect(item,isNew=false){
  inspection=item;inspectionNew=isNew;$('prizeTitle').textContent=catalog[item.prizeId].name;$('prizeDescription').textContent=catalog[item.prizeId].description;
  $('prizeMoment').textContent=isNew?'LOOK WHAT YOU WON!':'ONE OF YOUR FAVORITES';$('selectPrize').textContent=isNew?'Put on my shelf →':'Back to shelf →';
- $('prizeFallback').hidden=true;$('prizeCanvas').hidden=false;$('prizeFallback').src=item.thumbnail;
+ $('prizeFallback').hidden=true;$('prizeCanvas').hidden=false;
+ const thumbnail=item.thumbnail||machine?.thumbnail(item.prizeId);
+ if(thumbnail)$('prizeFallback').src=thumbnail;else $('prizeFallback').removeAttribute('src');
  $('prizeDialog').showModal();machine?.setVisible(false);
  try{viewer??=createPrizeViewer({canvas:$('prizeCanvas'),makeModel:id=>machine.createPrizeModel(id)});viewer.open(item.prizeId)}
  catch(e){$('prizeCanvas').hidden=true;$('prizeFallback').hidden=false;notice('The 3D view could not open. Your toy is safely saved.')}
@@ -142,7 +145,8 @@ function inspect(item,isNew=false){
 function orderedRoomItems(){const p=store.profile(),positions=new Map(p.placements.map(s=>[s.instanceId,s.page*12+s.slot]));return p.collection.slice().sort((a,b)=>(positions.get(a.instanceId)??Infinity)-(positions.get(b.instanceId)??Infinity))}
 function renderRoom(){
  const p=store.profile(),items=orderedRoomItems(),pageCount=Math.max(1,Math.ceil(items.length/ROOM_PAGE_SIZE));page=Math.max(0,Math.min(page,pageCount-1));
- $('roomTitle').textContent=`${names[p.id]}’s Room`;$('uniqueCount').textContent=`${new Set(items.map(i=>i.prizeId)).size} / ${PRIZES.length} designs`;
+ const activeDesigns=new Set(items.map(i=>i.prizeId).filter(id=>!catalog[id].retired));
+ $('roomTitle').textContent=`${names[p.id]}’s Room`;$('uniqueCount').textContent=`${activeDesigns.size} / ${PRIZES.length} designs`;
  $('prevPage').disabled=page===0;$('nextPage').disabled=page===pageCount-1;$('pageNumber').textContent=`Shelf ${page+1} of ${pageCount}`;$('emptyRoom').hidden=!!items.length;
  const shelf=$('shelf');shelf.replaceChildren();
  for(const item of items.slice(page*ROOM_PAGE_SIZE,(page+1)*ROOM_PAGE_SIZE)){
