@@ -25,9 +25,9 @@ export const SHELF_SLOTS=12;
 // Machine calls onPrizeReturned(item) only after awardPrize succeeds, then retains
 // a visual copy in the retrieval bay. api.collectReturned(instanceId) removes that
 // copy only; it never awards, charges, or deletes saved progress.
-// api.createPrizeModel(prizeId) returns a standalone THREE.Group with owned
-// geometries and shared materials. Viewer disposes geometries, never materials.
-// prize-viewer.js exports createPrizeViewer({canvas,makeModel}), returning
-// {open(prizeId),close(),reset(),dispose()}. It renders only while open, supports
-// pointer drag and pinch/wheel zoom, and works without touching machine physics.
+// api.createPrizeModel(prizeId, {forReplay}) returns a standalone THREE.Group
+// with owned geometry and shared paints. Replay copies of cans start sealed.
+// The inspector's open(prizeId, {replay:true}) plays a fresh visual surprise
+// on shelf pickup, then renders on demand for drag and zoom. The default open
+// shows the collected pose for a prize picked up from the hatch.
 export const ROOM_PAGE_SIZE=6;

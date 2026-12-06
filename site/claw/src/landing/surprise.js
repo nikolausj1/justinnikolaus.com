@@ -1,14 +1,9 @@
 import {getLandingRecipe} from './recipes.js';
-import {makeEffectContext} from './sdk.js';
+import {makeEffectContext, LANDING_DURATION, LANDING_ANGLES, compensateRollingPose, disposeLandingProps} from './sdk.js';
 
-const duration = 2.8;
+const duration = LANDING_DURATION;
 const footprints = new Map();
-const angles = {
-  miniclaw: .38, hermit: .42, skate: .82, icepop: .27, mower: .624,
-  bow: .32, chicken: .75, nuggets: .38, eiffel: .40, whale: 1.10, sleigh: .95,
-  wand: -.30, switch: -.20, 'gold-card': -.14, drone: .4, snitch: .14, hat: .25,
-};
-const rollingPrizes = new Set(['soccer', 'football', 'doughnut-chocolate', 'wand']);
+const angles = LANDING_ANGLES;
 const highViews = new Set(['wand', 'switch', 'gold-card', 'drone', 'snitch']);
 
 export function createLandingSurprise({prize, model, scene, center, size, floorY, reducedMotion}) {
@@ -27,8 +22,7 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
   const startRotation = new T.Quaternion(), orientation = new T.Quaternion();
   const yaw = angles[prize.family] ?? angles[prize.id] ?? .38;
   const upright = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -yaw);
-  const matrix = new T.Matrix4(), inverse = new T.Matrix4(), pivot = new T.Vector3();
-  const rolls = rollingPrizes.has(prize.id);
+  const matrix = new T.Matrix4(), inverse = new T.Matrix4();
   let stage, toy, fx, animate, footprint, units = worldUnit, elapsed = 0, opened = false, done = false;
 
   function positionStage() {
@@ -57,13 +51,7 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
 
   function pose(time) {
     animate(time);
-    if (rolls) {
-      matrix.makeRotationFromQuaternion(toy.quaternion);
-      const m = matrix.elements, s = normalizedSize;
-      const height = Math.hypot(s.x*m[1], s.y*m[5], s.z*m[9]) / 2;
-      toy.position.sub(pivot.set(0, s.y/2, 0).applyQuaternion(toy.quaternion));
-      toy.position.y += height;
-    }
+    compensateRollingPose(T, prize.id, toy, normalizedSize);
   }
 
   // Measure each design once, in its upright hatch orientation. A wide ripple
@@ -90,13 +78,7 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
     if (!stage) return;
     // Only the props own their materials. Toy meshes share paints and textures
     // with the cabinet, and their geometries belong to the returned model.
-    const geometries = new Set(), materials = new Set();
-    fx.traverse(node => {
-      if (node.geometry) geometries.add(node.geometry);
-      if (node.material) for (const m of [].concat(node.material)) materials.add(m);
-    });
-    for (const g of geometries) g.dispose();
-    for (const m of materials) m.dispose();
+    disposeLandingProps(fx);
     model.add(visual);
     model.remove(stage);
     stage = toy = fx = animate = null;

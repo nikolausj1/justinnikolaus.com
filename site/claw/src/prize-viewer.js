@@ -1,6 +1,6 @@
 // The machine supplies a visual copy: geometries belong to this viewer,
 // while materials and textures remain shared with the running machine.
-export function createPrizeViewer({canvas, makeModel}) {
+export function createPrizeViewer({canvas, makeModel, createReplay}) {
   const THREE = globalThis.THREE;
   if (!THREE || !canvas || typeof makeModel !== 'function') {
     throw new Error('The 3D prize viewer is unavailable.');
@@ -41,19 +41,28 @@ export function createPrizeViewer({canvas, makeModel}) {
   const axisZ = new THREE.Vector3(0, 0, 1);
   const rotation = new THREE.Quaternion();
   let model = null, normalization = null, isOpen = false, disposed = false;
+  let replay = null, previousFrameTime = null;
   let frame = null, gesture = null, zoom = 1, width = 1, height = 1;
   const minZoom = .7, maxZoom = 2.4;
 
   function cancelFrame() {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
+    previousFrameTime = null;
   }
-  // Static models need frames only after an interaction or layout change.
+  // A pickup plays once. The settled model renders on demand while inspecting.
   function invalidate() {
     if (!isOpen || disposed || document.hidden || frame !== null) return;
-    frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(now => {
       frame = null;
-      if (isOpen && !disposed && !document.hidden) renderer.render(scene, camera);
+      if (!isOpen || disposed || document.hidden) return;
+      if (replay && !replay.done) {
+        const dt = previousFrameTime === null ? 0 : Math.min(.1, Math.max(0, (now - previousFrameTime) / 1000));
+        previousFrameTime = now;
+        replay.update(dt);
+      }
+      renderer.render(scene, camera);
+      if (replay && !replay.done) invalidate();
     });
   }
   function updateCamera() {
@@ -188,7 +197,7 @@ export function createPrizeViewer({canvas, makeModel}) {
   function reset() {
     if (disposed) return;
     clearPointers();
-    pivot.rotation.set(.08, -.25, 0);
+    pivot.rotation.set(replay?.cameraPitch ?? .08, replay?.cameraYaw ?? -.25, 0);
     setZoom(1);
     invalidate();
   }
@@ -197,20 +206,27 @@ export function createPrizeViewer({canvas, makeModel}) {
     cancelFrame();
     clearPointers();
     if (normalization) pivot.remove(normalization);
+    replay?.dispose();
+    replay = null;
     disposeGeometry(model);
     model = null;
     normalization = null;
     // Discard renderer references to removed meshes without touching materials.
     renderer.renderLists?.dispose();
   }
-  function open(prizeId) {
+  function open(prizeId, {replay: playSurprise = false} = {}) {
     if (disposed) throw new Error('The 3D prize viewer has been disposed.');
     close();
     try {
-      model = makeModel(prizeId);
+      const withReplay = playSurprise && typeof createReplay === 'function';
+      model = withReplay ? makeModel(prizeId, {forReplay:true}) : makeModel(prizeId);
       if (!model?.isObject3D) throw new Error('The prize model is unavailable.');
       model.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(model);
+      if (withReplay) {
+        const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        replay = createReplay({prizeId, model, scene, reducedMotion});
+      }
+      const box = replay?.bounds ?? new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       const radius = size.length() / 2;
@@ -218,11 +234,15 @@ export function createPrizeViewer({canvas, makeModel}) {
       normalization = new THREE.Group();
       normalization.scale.setScalar(1 / radius);
       normalization.position.copy(center).multiplyScalar(-1 / radius);
-      normalization.add(model);
+      normalization.add(replay?.root ?? model);
       pivot.add(normalization);
       isOpen = true;
       reset();
       resize();
+      if (replay) {
+        replay.root.updateWorldMatrix(true, true);
+        replay.update(0);
+      }
     } catch (error) {
       close();
       throw error;

@@ -139,7 +139,10 @@ function inspect(item,isNew=false){
  const thumbnail=item.thumbnail||machine?.thumbnail(item.prizeId);
  if(thumbnail)$('prizeFallback').src=thumbnail;else $('prizeFallback').removeAttribute('src');
  $('prizeDialog').showModal();machine?.setVisible(false);
- try{viewer??=createPrizeViewer({canvas:$('prizeCanvas'),makeModel:id=>machine.createPrizeModel(id)});viewer.open(item.prizeId)}
+ try{
+  viewer??=createPrizeViewer({canvas:$('prizeCanvas'),makeModel:machine.createPrizeModel,createReplay:machine.createShelfReplay});
+  viewer.open(item.prizeId,{replay:!isNew});
+ }
  catch(e){$('prizeCanvas').hidden=true;$('prizeFallback').hidden=false;notice('The 3D view could not open. Your toy is safely saved.')}
 }
 function orderedRoomItems(){const p=store.profile(),positions=new Map(p.placements.map(s=>[s.instanceId,s.page*12+s.slot]));return p.collection.slice().sort((a,b)=>(positions.get(a.instanceId)??Infinity)-(positions.get(b.instanceId)??Infinity))}
@@ -156,7 +159,7 @@ function renderRoom(){
  // Keep shelf planks visible without turning empty positions into controls.
  for(let i=items.slice(page*ROOM_PAGE_SIZE,(page+1)*ROOM_PAGE_SIZE).length;i<ROOM_PAGE_SIZE;i++){const space=document.createElement('div');space.className='shelf-space';space.setAttribute('aria-hidden','true');shelf.append(space)}
 }
-function closeInspection(){viewer?.close();machine?.setVisible(screen==='machine')}
+function closeInspection(){if($('prizeDialog').open)return;viewer?.close();machine?.setVisible(screen==='machine')}
 $('prizeDialog').addEventListener('close',closeInspection);
 $('selectPrize').addEventListener('click',async()=>{
  if(!inspection)return;

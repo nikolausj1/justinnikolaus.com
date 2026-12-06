@@ -3,6 +3,7 @@ import {TURN_SECONDS} from './contracts.js';
 import {bindMovementControls} from './movement-controls.js';
 import {loadPrizeModels, prizeTemplate} from './prize-models.js';
 import {createLandingSurprise} from './landing/surprise.js';
+import {createShelfReplay} from './landing/shelf-replay.js';
 import {createSodaSurprise, setCollectedSodaPose} from './soda-surprise.js';
 await loadPrizeModels(window.ClawBridge.ownedPrizeIds());
 // Adapted from Clawtastrophe, Trevor Riggle. Private family prototype.
@@ -1028,9 +1029,12 @@ const api={
  refreshHUD(){hudCache='';hud()},pauseForError(){failed=true;clearKeys()},isBusy:()=>C.state!=='idle',drop,thumbnail:thumbFor,sound(kind){initAudio();(sfx[kind]||sfx.cash)()},resize,
  collectReturned,returned:()=>returnedPrizes.map(p=>p.item),
  tokenInsertPoint(){const v=new THREE.Vector3(.65,-.58,2.31).project(cinemaMix>.001?camP:cam),r=canvas.getBoundingClientRect();return{x:r.left+(v.x*.5+.5)*r.width,y:r.top+(-v.y*.5+.5)*r.height}},
- createPrizeModel(kind){
+ createShelfReplay({prizeId, model, scene, reducedMotion}){
+   return createShelfReplay({prize:ITEMS[prizeId], model, scene, reducedMotion});
+ },
+ createPrizeModel(kind,{forReplay=false}={}){
    const model=makePlush(kind).group;
-   if(ITEMS[kind].family==='soda')setCollectedSodaPose(model);
+   if(!forReplay&&ITEMS[kind].family==='soda')setCollectedSodaPose(model);
    if(ITEMS[kind].family)model.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone()});
    return model;
  },

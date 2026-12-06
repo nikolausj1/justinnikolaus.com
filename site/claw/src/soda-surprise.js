@@ -30,10 +30,12 @@ const sodaColors = {
 // Droplets travel in world space once they leave the moving mouth. One instanced
 // draw contains the narrow initial jet, wider beads and last sputter of foam.
 export function createSodaSurprise(model, scene, variant, reducedMotion = false) {
+  const coordinateRoot = scene.isGroup ? scene : null;
   const {spout, pose} = sodaLid(model);
   const up = new THREE.Vector3(0, 1, 0), nozzle = new THREE.Vector3();
   const direction = new THREE.Vector3(), cross = new THREE.Vector3(), side = new THREE.Vector3();
   const orientation = new THREE.Quaternion(), stamp = new THREE.Object3D(), tangent = new THREE.Vector3();
+  const rootOrientation = new THREE.Quaternion();
   const drops = [];
   const rings = 12, sides = 7;
   let opened = false, age = 0, spray = null, jet = null, scale, floor;
@@ -96,11 +98,76 @@ export function createSodaSurprise(model, scene, variant, reducedMotion = false)
     drops.length = 0;
   }
 
-  function open() {
+  function nozzleFrame() {
+    model.updateWorldMatrix(true, true);
+    spout.getWorldPosition(nozzle);
+    spout.getWorldQuaternion(orientation);
+    if (coordinateRoot) {
+      coordinateRoot.worldToLocal(nozzle);
+      coordinateRoot.getWorldQuaternion(rootOrientation);
+      orientation.premultiply(rootOrientation.invert());
+    }
+    direction.copy(up).applyQuaternion(orientation);
+    cross.set(1, 0, 0).applyQuaternion(orientation);
+    side.crossVectors(direction, cross);
+  }
+
+  function launchVelocity(drop, velocity) {
+    return velocity.copy(direction)
+      .addScaledVector(cross, Math.cos(drop.theta) * drop.spread)
+      .addScaledVector(side, Math.sin(drop.theta) * drop.spread)
+      .normalize().multiplyScalar(drop.speed * scale);
+  }
+
+  function advanceDrop(drop, step) {
+    drop.velocity.y -= 8.4 * scale * step;
+    drop.position.addScaledVector(drop.velocity, step);
+    if (drop.position.y < floor && drop.velocity.y < 0) {
+      drop.position.y = floor;
+      const deflect = -drop.velocity.y * .48;
+      drop.velocity.x += Math.cos(drop.theta) * deflect;
+      drop.velocity.z += Math.sin(drop.theta) * deflect;
+      drop.velocity.y *= -.22;
+    }
+  }
+
+  function extendBounds(bounds) {
+    nozzleFrame();
+    const position = new THREE.Vector3(), velocity = new THREE.Vector3();
+    const margin = new THREE.Vector3();
+    for (const drop of drops) {
+      const sample = {position, velocity, theta: drop.theta};
+      position.copy(nozzle);
+      launchVelocity(drop, velocity);
+      const radius = drop.radius * scale * Math.max(1, drop.stretch) + .05 * scale;
+      margin.setScalar(radius);
+      for (let time = 0; time < drop.life; time += 1/120) {
+        advanceDrop(sample, Math.min(1/120, drop.life - time));
+        bounds.expandByPoint(tangent.copy(position).add(margin));
+        bounds.expandByPoint(tangent.copy(position).sub(margin));
+      }
+    }
+    // The solid pressure jet is shorter than most beads but needs its own
+    // radius margin when the random droplet launch directions are narrow.
+    bounds.expandByPoint(tangent.copy(nozzle).addScaledVector(direction, scale * .75));
+    bounds.expandByScalar(scale * .06);
+  }
+
+  function open(flightBounds) {
     if (opened) return;
     opened = true;
     if (reducedMotion) { pose(1, 1); return; }
-    const bounds = new THREE.Box3().setFromObject(model);
+    const bounds = new THREE.Box3();
+    if (coordinateRoot) {
+      coordinateRoot.updateWorldMatrix(true, true);
+      const inverse = coordinateRoot.matrixWorld.clone().invert();
+      model.traverse(node => {
+        if (!node.geometry) return;
+        node.geometry.computeBoundingBox();
+        bounds.union(node.geometry.boundingBox.clone().applyMatrix4(
+          new THREE.Matrix4().multiplyMatrices(inverse, node.matrixWorld)));
+      });
+    } else bounds.setFromObject(model);
     const size = bounds.getSize(new THREE.Vector3());
     scale = Math.max(size.x, size.y, size.z);
     floor = bounds.min.y;
@@ -130,6 +197,7 @@ export function createSodaSurprise(model, scene, variant, reducedMotion = false)
         position: new THREE.Vector3(), velocity: new THREE.Vector3(), started: false,
       });
     }
+    if (flightBounds) extendBounds(flightBounds);
   }
 
   function update(dt) {
@@ -140,11 +208,7 @@ export function createSodaSurprise(model, scene, variant, reducedMotion = false)
     const press = Math.min(Math.max(age - .025, 0) / .085, 1);
     const settle = Math.min(Math.max(age - .115, 0) / .16, 1);
     pose(1.16 * (1 - (1 - lift) ** 3) - .16 * settle, 1 - (1 - press) ** 2);
-    spout.getWorldPosition(nozzle);
-    spout.getWorldQuaternion(orientation);
-    direction.copy(up).applyQuaternion(orientation);
-    cross.set(1, 0, 0).applyQuaternion(orientation);
-    side.crossVectors(direction, cross);
+    nozzleFrame();
     updateJet();
     let visible = 0;
     for (const drop of drops) {
@@ -153,21 +217,10 @@ export function createSodaSurprise(model, scene, variant, reducedMotion = false)
       if (!drop.started) {
         drop.started = true;
         drop.position.copy(nozzle);
-        drop.velocity.copy(direction).addScaledVector(cross, Math.cos(drop.theta) * drop.spread)
-          .addScaledVector(side, Math.sin(drop.theta) * drop.spread).normalize()
-          .multiplyScalar(drop.speed * scale);
+        launchVelocity(drop, drop.velocity);
       }
-      const step = Math.min(dt, elapsed);
-      drop.velocity.y -= 8.4 * scale * step;
-      drop.position.addScaledVector(drop.velocity, step);
-      // A can can land on its side or upside down. Let the jet splash off the tray.
-      if (drop.position.y < floor && drop.velocity.y < 0) {
-        drop.position.y = floor;
-        const deflect = -drop.velocity.y * .48;
-        drop.velocity.x += Math.cos(drop.theta) * deflect;
-        drop.velocity.z += Math.sin(drop.theta) * deflect;
-        drop.velocity.y *= -.22;
-      }
+      // Let liquid from a sideways or upside-down can splash off the tray.
+      advanceDrop(drop, Math.min(dt, elapsed));
       const r = drop.radius * scale * Math.min(1, (drop.life - elapsed) / .15);
       stamp.position.copy(drop.position);
       stamp.quaternion.setFromUnitVectors(up, tangent.copy(drop.velocity).normalize());
