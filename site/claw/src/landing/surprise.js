@@ -2,6 +2,7 @@ import {getLandingRecipe} from './recipes.js';
 import {makeEffectContext} from './sdk.js';
 
 const duration = 2.8;
+const footprints = new Map();
 const angles = {
   miniclaw: .38, hermit: .42, skate: .82, icepop: .27, mower: .624,
   bow: .32, chicken: .75, nuggets: .38, eiffel: .40, whale: 1.10, sleigh: .95,
@@ -28,7 +29,7 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
   const upright = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -yaw);
   const matrix = new T.Matrix4(), inverse = new T.Matrix4(), pivot = new T.Vector3();
   const rolls = rollingPrizes.has(prize.id);
-  let stage, toy, fx, animate, elapsed = 0, opened = false, done = false;
+  let stage, toy, fx, animate, footprint, units = worldUnit, elapsed = 0, opened = false, done = false;
 
   function positionStage() {
     model.updateWorldMatrix(true, false);
@@ -40,18 +41,22 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
     target.y = Math.max(floorY, target.y - halfHeight);
     target.x = T.MathUtils.clamp(target.x, -1.64, -1.36);
     target.z = T.MathUtils.clamp(target.z, 1.42, 1.78);
+    if (footprint) {
+      target.x = T.MathUtils.clamp(target.x, -1.98 - footprint.min.x*units, -1.02 - footprint.max.x*units);
+      target.z = T.MathUtils.clamp(target.z, 1.03 - footprint.min.z*units, 2.22 - footprint.max.z*units);
+    }
     const settle = T.MathUtils.smoothstep(elapsed, 0, .30);
     position.copy(initialFoot).lerp(target, settle);
     orientation.copy(startRotation).slerp(upright, settle);
     // Leave room for the props and traveling toys inside the one-unit-wide hatch.
-    worldScale.setScalar(T.MathUtils.lerp(worldUnit, Math.min(worldUnit, .34), settle));
+    worldScale.setScalar(T.MathUtils.lerp(worldUnit, units, settle));
     matrix.compose(position, orientation, worldScale);
     stage.matrix.multiplyMatrices(inverse.copy(model.matrixWorld).invert(), matrix);
     stage.matrixWorldNeedsUpdate = true;
   }
 
-  function pose() {
-    animate(elapsed);
+  function pose(time) {
+    animate(time);
     if (rolls) {
       matrix.makeRotationFromQuaternion(toy.quaternion);
       const m = matrix.elements, s = normalizedSize;
@@ -59,6 +64,25 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
       toy.position.sub(pivot.set(0, s.y/2, 0).applyQuaternion(toy.quaternion));
       toy.position.y += height;
     }
+  }
+
+  // Measure each design once, in its upright hatch orientation. A wide ripple
+  // or an easel has a different footprint from the toy resting on the tray.
+  // Keeping that footprint fixed prevents the animation from pulsing in scale.
+  function measureFootprint() {
+    if (footprints.has(prize.id)) return footprints.get(prize.id);
+    const envelope = new T.Box3(), sample = new T.Box3();
+    model.remove(stage);
+    stage.matrix.makeRotationFromQuaternion(upright);
+    for (let i=0; i<=20; i++) {
+      pose(duration*i/20);
+      stage.updateWorldMatrix(false, true);
+      envelope.union(sample.setFromObject(stage));
+    }
+    model.add(stage);
+    envelope.expandByScalar(.035);
+    footprints.set(prize.id, envelope);
+    return envelope;
   }
 
   function dispose() {
@@ -97,7 +121,10 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
       positionStage();
       stage.updateWorldMatrix(true, true);
       animate = recipe.build(makeEffectContext({THREE:T, model:visual, toy, fx, scene, size:normalizedSize}));
-      pose();
+      footprint = measureFootprint();
+      units = Math.min(worldUnit, .34, .94/(footprint.max.x-footprint.min.x), 1.17/(footprint.max.z-footprint.min.z));
+      positionStage();
+      pose(elapsed);
       done = reducedMotion;
     } catch (error) {
       dispose();
@@ -110,7 +137,7 @@ export function createLandingSurprise({prize, model, scene, center, size, floorY
     if (!done) elapsed = Math.min(duration, elapsed + dt);
     positionStage();
     if (!done) {
-      pose();
+      pose(elapsed);
       done = elapsed >= duration;
     }
   }

@@ -711,6 +711,19 @@ returnWall(-1.5,-1.05,.98,.5,.85,.03);
 returnWall(-1.5,-1.05,2.25,.5,.85,.03);
 box(.96,.09,.06,M.chrome,-1.5,-1.74,2.25,false);
 box(.96,.58,.025,M.acrylic,-1.5,-1.43,2.25,false);
+// Several winners can enter the shaft on one physics tick. Start each above
+// intersecting return bodies so Cannon does not eject overlapping boxes.
+function clearReturnEntry(body){
+ body.computeAABB();
+ const others=returnedPrizes.map(p=>p.body).filter(other=>other!==body);
+ for(const other of others)other.computeAABB();
+ others.sort((a,b)=>a.aabb.lowerBound.y-b.aabb.lowerBound.y);
+ for(const other of others){
+  if(!body.aabb.overlaps(other.aabb))continue;
+  body.position.y+=other.aabb.upperBound.y-body.aabb.lowerBound.y+.015;
+  body.computeAABB();
+ }
+}
 function retainReturnedPrize(p,item){
  const model=p.group.clone();model.traverse(o=>{if(o.isMesh)o.geometry=o.geometry.clone()});
  model.position.set(0,0,0);model.quaternion.identity();
@@ -725,6 +738,7 @@ function retainReturnedPrize(p,item){
  // Preserve descent and spin while guiding the toy clear of the shaft edge.
  body.position.x=clamp(body.position.x,-1.62,-1.38);body.position.z=clamp(body.position.z,1.4,1.7);
  body.velocity.set(clamp(p.body.velocity.x,-.3,.3),Math.min(-.5,p.body.velocity.y),.35);
+ clearReturnEntry(body);
  body.angularVelocity.copy(p.body.angularVelocity);body.sleepSpeedLimit=.09;body.sleepTimeLimit=.45;
  const prize={item,model,body,landed:false,impacts:0};
  if(ITEMS[p.kind].family==='soda')prize.sodaSurprise=createSodaSurprise(model,scene,ITEMS[p.kind].variant,reduced);
@@ -737,7 +751,7 @@ function syncReturned(prize){prize.model.position.copy(prize.body.position);priz
 function triggerLandedSurprises(){
  // Only a chain of upward support from the tray or a settled toy counts as a landing.
  const supported=new Set([returnFloor]);
- for(const p of returnedPrizes)if(p.landed && (p.sodaSurprise||p.landingSurprise)?.opened)supported.add(p.body);
+ for(const p of returnedPrizes)if(p.landed && p.body.sleepState===CANNON.Body.SLEEPING)supported.add(p.body);
  let count;
  do {
   count=supported.size;
@@ -749,6 +763,7 @@ function triggerLandedSurprises(){
  for(const prize of returnedPrizes){
   const effect=prize.sodaSurprise||prize.landingSurprise;
   if(effect && !effect.opened && supported.has(prize.body)){
+   prize.landed=true;
    effect.open();
    if(prize.sodaSurprise)sfx.soda();
   }
@@ -757,11 +772,21 @@ function triggerLandedSurprises(){
 function updateReturned(dt){
  if(!returnedPrizes.length)return;
  returnWorld.step(dt);
- for(const prize of returnedPrizes){syncReturned(prize);prize.landed=prize.body.sleepState===CANNON.Body.SLEEPING}
+ for(const prize of returnedPrizes){
+  const body=prize.body;
+  if(body.position.y < -2.27 || body.position.x < -2.18 || body.position.x > -.82 || body.position.z < .80 || body.position.z > 2.43){
+   // Catch an escaped cosmetic body at the mouth of the shaft without
+   // re-awarding the prize or restarting a surprise that already played.
+   body.position.set(-1.5,-.63,1.62);
+   body.velocity.set(0,-.5,0);body.angularVelocity.set(0,0,0);
+   clearReturnEntry(body);body.wakeUp();
+  }
+  syncReturned(prize);
+ }
  if(returnedPrizes.some(p=>!(p.sodaSurprise||p.landingSurprise)?.opened))triggerLandedSurprises();
  for(const prize of returnedPrizes){
   prize.sodaSurprise?.update(dt);
-  prize.landingSurprise?.update(dt,prize.landed);
+  prize.landingSurprise?.update(dt,prize.body.sleepState===CANNON.Body.SLEEPING);
  }
 }
 function collectReturned(instanceId){const at=returnedPrizes.findIndex(p=>p.item.instanceId===instanceId);if(at<0)return;
