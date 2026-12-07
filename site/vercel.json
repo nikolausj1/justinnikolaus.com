@@ -55,20 +55,20 @@
   ],
   "rewrites": [
     {
-      "source": "/airhockey/:path*",
-      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/:path*"
+      "source": "/airhockey/(.*)",
+      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/$1"
     },
     {
-      "source": "/recroom/:path*",
-      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/recroom/:path*"
+      "source": "/recroom/(.*)",
+      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/recroom/$1"
     },
     {
       "source": "/transport.js",
       "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/transport.js"
     },
     {
-      "source": "/vendor/:path*",
-      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/vendor/:path*"
+      "source": "/vendor/(.*)",
+      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/vendor/$1"
     },
     {
       "source": "/starter-demo",
@@ -151,7 +151,7 @@
       ]
     },
     {
-      "source": "/(airhockey|recroom|vendor)/:path*",
+      "source": "/(airhockey|recroom|vendor)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
