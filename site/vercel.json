@@ -18,23 +18,13 @@
     },
     {
       "source": "/airhockey",
-      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/",
-      "permanent": true
-    },
-    {
-      "source": "/airhockey/(.*)",
-      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/",
-      "permanent": true
+      "destination": "/airhockey/",
+      "statusCode": 301
     },
     {
       "source": "/recroom",
-      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/recroom/",
-      "permanent": true
-    },
-    {
-      "source": "/recroom/(.*)",
-      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/recroom/",
-      "permanent": true
+      "destination": "/recroom/",
+      "statusCode": 301
     },
     {
       "source": "/makerspace",
@@ -64,6 +54,22 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/airhockey/:path*",
+      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/:path*"
+    },
+    {
+      "source": "/recroom/:path*",
+      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/recroom/:path*"
+    },
+    {
+      "source": "/transport.js",
+      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/transport.js"
+    },
+    {
+      "source": "/vendor/:path*",
+      "destination": "https://nikolausj1.github.io/two-ipad-air-hockey/vendor/:path*"
+    },
     {
       "source": "/starter-demo",
       "destination": "https://starter-demo.relay-proof.workers.dev/starter-demo"
@@ -141,6 +147,24 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(airhockey|recroom|vendor)/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/transport.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     },
