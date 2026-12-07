@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["6A4J2GTB6F.com.levelup.secretsanta"],
+        "components": [
+          { "/": "/secretsanta/r/*", "?": { "web": "1" }, "exclude": true },
+          { "/": "/secretsanta/r/*" }
+        ]
+      }
+    ]
+  }
+}
