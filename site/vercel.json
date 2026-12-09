@@ -85,6 +85,14 @@
     {
       "source": "/secretsanta/(.*)",
       "destination": "https://secretsanta.relay-proof.workers.dev/secretsanta/$1"
+    },
+    {
+      "source": "/card",
+      "destination": "https://birthday-card.relay-proof.workers.dev/card"
+    },
+    {
+      "source": "/card/(.*)",
+      "destination": "https://birthday-card.relay-proof.workers.dev/card/$1"
     }
   ],
   "headers": [
@@ -201,6 +209,24 @@
     },
     {
       "source": "/secretsanta/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/card",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/card/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

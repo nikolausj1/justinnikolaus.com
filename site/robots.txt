@@ -6,5 +6,6 @@ Disallow: /new/
 Disallow: /claw/
 Disallow: /starter-demo/
 Disallow: /secretsanta/
+Disallow: /card/
 
 Sitemap: https://justinnikolaus.com/sitemap.xml
