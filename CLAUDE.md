@@ -31,6 +31,7 @@ Restructured 2026-11-08: the site used to live at the repo root. Before that, co
 | `printer/` | The original desk printer page. Retired 2026-10-28: `vercel.json` redirects `/printer` to papertelegram.com, which replaced it. The files stay for history. |
 | `mosaic/` | Landing, privacy, and support pages for the Mosaic iOS app |
 | `trumpet/` | Beginner trumpet sheet music: `index.html` plus the PDFs in `pdf/` and first-page thumbnails in `thumbs/`. Added 2026-12-04. |
+| `apps/` | Public launcher for everything a visitor can play, open or download: `index.html`, `apps.css`, cover art in `covers/`, app icons in `icons/`. Four sections (Games, On the web, On the App Store, Coming soon), one action per card. A card moves between sections as its app ships; a TestFlight section slots in before Coming soon when the first public link exists. `/games` stays as the games-only menu and is not linked from here. Added 2026-12-10. |
 | `robots.txt` | Disallows crawling of `/portfolio/` |
 | `google*.html` | Google Search Console verification files. Keep them. |
 | `vercel.json` | Cache headers and the `www` to apex redirect. Keep URLs as-is: no clean-URL rewriting, links are relative `.html` paths. |

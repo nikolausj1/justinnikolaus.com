@@ -42,6 +42,11 @@
       "statusCode": 301
     },
     {
+      "source": "/apps",
+      "destination": "/apps/",
+      "statusCode": 301
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

@@ -1,0 +1,254 @@
+@font-face {
+  font-family: "Archivo Black";
+  src: url("/games/archivo-black-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  color: #eef2ff;
+  background: #0b1020;
+}
+
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, #143044 0%, transparent 42rem),
+    radial-gradient(ellipse at 100% 65%, #27182f 0%, transparent 32rem);
+}
+a { color: inherit; }
+
+.page {
+  width: min(84rem, 92%);
+  margin: 0 auto;
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  min-height: clamp(3.5rem, 6vw, 4.5rem);
+  border-bottom: 1px solid #ffffff24;
+}
+.home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.home:hover { text-decoration: underline; }
+.home img { filter: invert(1); }
+
+h1 {
+  margin: clamp(1.5rem, 3.5vw, 2.75rem) 0 clamp(.75rem, 1.5vw, 1rem);
+  font: 400 clamp(2.75rem, 6.5vw, 4.75rem)/1 "Archivo Black", system-ui, sans-serif;
+  letter-spacing: -.06em;
+}
+.lede {
+  max-width: 60ch;
+  margin: 0;
+  color: #bec8e2;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+section h2 {
+  margin: clamp(2.25rem, 5vw, 3.5rem) 0 .9rem;
+  font: 400 clamp(1.35rem, 2.4vw, 1.75rem)/1.1 "Archivo Black", system-ui, sans-serif;
+  letter-spacing: -.03em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: clamp(.75rem, 1.5vw, 1.1rem);
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f4f7ff;
+  border: 1px solid #394564;
+  border-radius: 1.25rem;
+  background: linear-gradient(165deg, #1d2744, #151c33);
+  box-shadow: 0 .75rem 2rem #03061355;
+  text-decoration: none;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #0b1020;
+  border-bottom: 1px solid #ffffff1c;
+}
+.cover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover.screen,
+.cover.icon,
+.cover.blank {
+  background: var(--accent, #394564);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 55%, #151c33), color-mix(in srgb, var(--accent) 18%, #0b1020));
+}
+.cover.screen > img {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  width: 42%;
+  height: auto;
+  transform: translateX(-50%);
+  object-fit: initial;
+  border-radius: 9% 9% 0 0 / 4.2% 4.2% 0 0;
+  box-shadow: 0 .6rem 1.4rem #03061399;
+}
+.cover.icon > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 22%;
+  box-shadow: 0 .6rem 1.4rem #03061380;
+}
+
+.details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: clamp(1rem, 1.8vw, 1.3rem);
+}
+
+.platform {
+  color: #8f9bbd;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+h3 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+h3 .icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: .55rem;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px #ffffff26;
+}
+
+.details p {
+  margin: 0;
+  color: #bec8e2;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: 40px;
+  margin-top: auto;
+  padding: .4rem 1rem;
+  border-radius: .8rem;
+  color: #0b1020;
+  background: var(--accent);
+  font-weight: 750;
+  box-shadow: 0 3px 14px #03061344;
+}
+.details p + .action { margin-top: auto; }
+.details p { margin-bottom: .6rem; }
+
+/* Lettering carried over from /games */
+.hockey h3 { letter-spacing: .01em; }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hockey h3 {
+    width: fit-content;
+    background: linear-gradient(90deg, #4fd1ff, #fff 50%, #ff905c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+.claw h3 {
+  font-family: ui-rounded, "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+.claw h3 span { color: #ff68c7; }
+.recroom h3 {
+  font-family: "Hoefler Text", Baskerville, Georgia, serif;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #e6c877;
+}
+
+/* Coming soon */
+.compact .app { border-radius: 1.1rem; }
+.compact .details { gap: .4rem; padding: clamp(.8rem, 1.5vw, 1rem); }
+.compact h3 { font-size: 1.1rem; }
+.compact .details p { font-size: .875rem; margin-bottom: .45rem; }
+.compact h3 .icon { width: 24px; height: 24px; margin-right: .5rem; }
+
+.soon { cursor: default; }
+.soon .action {
+  min-height: 32px;
+  padding: .25rem .8rem;
+  border: 1px solid #ffffff33;
+  color: #aab4d0;
+  background: transparent;
+  box-shadow: none;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+a:focus-visible { outline: 3px solid #ffd66b; outline-offset: 4px; }
+@media (hover: hover) {
+  a.app:hover { border-color: var(--accent); }
+}
+@media (max-width: 39rem) {
+  .grid { grid-template-columns: 1fr; }
+  .grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compact h3 { font-size: 1rem; }
+  .compact h3 .icon { width: 20px; height: 20px; margin-right: .4rem; }
+}
+/* Narrowest phones: two compact columns cannot hold the longest title. */
+@media (max-width: 23rem) {
+  .grid.compact { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .hockey h3 { color: LinkText; background: none; }
+  .recroom h3 { color: CanvasText; }
+  .action { border: 1px solid ButtonText; color: ButtonText; background: ButtonFace; }
+  .app { border-color: CanvasText; }
+}
