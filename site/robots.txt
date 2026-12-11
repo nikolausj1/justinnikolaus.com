@@ -7,5 +7,6 @@ Disallow: /claw/
 Disallow: /starter-demo/
 Disallow: /secretsanta/
 Disallow: /card/
+Disallow: /stock-league/
 
 Sitemap: https://justinnikolaus.com/sitemap.xml

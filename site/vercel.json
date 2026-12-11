@@ -108,6 +108,14 @@
     {
       "source": "/card/(.*)",
       "destination": "https://birthday-card.relay-proof.workers.dev/card/$1"
+    },
+    {
+      "source": "/stock-league",
+      "destination": "https://stock-league.relay-proof.workers.dev/stock-league"
+    },
+    {
+      "source": "/stock-league/(.*)",
+      "destination": "https://stock-league.relay-proof.workers.dev/stock-league/$1"
     }
   ],
   "headers": [
@@ -242,6 +250,24 @@
     },
     {
       "source": "/card/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/stock-league",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/stock-league/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
