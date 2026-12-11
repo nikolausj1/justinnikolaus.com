@@ -28,41 +28,51 @@
           App Store    an app live on the App Store (external link, with an arrow)
           Coming soon  not available yet; a plain article, not a link
         A future TestFlight state is a linked card with the pill text "TestFlight",
-        in its own section between "On the App Store" and "Coming soon".
+        in its own section directly after "On the App Store".
+        The three games sit last in "On the web" and keep their /games lettering.
         External links use target="_blank" rel="noopener noreferrer" and end the pill with an arrow.
         Cover variants: default landscape image, .cover.screen (portrait phone screenshot),
         .cover.icon (icon only), .cover.blank (no image).
       -->
       <h1>Apps</h1>
       <p class="lede">Games, websites, and apps I've made. Some are ready now, and some are on the way.</p>
-      <section aria-labelledby="games-heading">
-        <h2 id="games-heading">Games</h2>
+      <section aria-labelledby="store-heading">
+        <h2 id="store-heading">On the App Store</h2>
         <div class="grid">
-          <a class="app hockey" href="/airhockey/" style="--accent:#4fd1ff" aria-labelledby="hockey-action hockey-title" aria-describedby="hockey-desc">
-            <div class="cover"><img src="/apps/covers/air-hockey.webp" width="1000" height="667" alt="" fetchpriority="high"></div>
+          <a class="app" href="https://apps.apple.com/us/app/mosaic-photo-collage-layout/id6795437010" target="_blank" rel="noopener noreferrer" style="--accent:#4da3ff" aria-labelledby="mosaic-action mosaic-title" aria-describedby="mosaic-desc">
+            <div class="cover"><img src="/apps/covers/mosaic.webp" width="960" height="640" alt="" fetchpriority="high"></div>
             <div class="details">
-              <span class="platform">Web, best on iPad</span>
-              <h3 id="hockey-title">Air Hockey</h3>
-              <p id="hockey-desc">Take on the computer, or put two iPads together for a head-to-head match.</p>
-              <span class="action" id="hockey-action">Play</span>
+              <span class="platform">iPhone</span>
+              <h3 id="mosaic-title"><img class="icon" src="/apps/icons/mosaic.webp" width="28" height="28" alt="">Mosaic</h3>
+              <p id="mosaic-desc">Make photo collages on iPhone. Drag the seams to resize, adjust the borders, and save the finished image.</p>
+              <span class="action" id="mosaic-action">App Store <span aria-hidden="true">↗</span></span>
             </div>
           </a>
-          <a class="app recroom" href="/recroom/" style="--accent:#e6c877" aria-labelledby="recroom-action recroom-title" aria-describedby="recroom-desc">
-            <div class="cover"><img src="/apps/covers/rec-room.webp" width="1000" height="667" alt=""></div>
+          <a class="app" href="https://apps.apple.com/us/app/pitch-minutes-soccer-timer/id6819320665" target="_blank" rel="noopener noreferrer" style="--accent:#4fd1b5" aria-labelledby="pitch-action pitch-title" aria-describedby="pitch-desc">
+            <div class="cover"><img src="/apps/covers/pitch-minutes.webp" width="960" height="640" alt=""></div>
             <div class="details">
-              <span class="platform">Web, best on iPad</span>
-              <h3 id="recroom-title">Rec Room</h3>
-              <p id="recroom-desc">Shuffleboard, darts, bowling and more on a table that runs across two iPads, or play the computer on one.</p>
-              <span class="action" id="recroom-action">Play</span>
+              <span class="platform">iPhone and iPad</span>
+              <h3 id="pitch-title"><img class="icon" src="/apps/icons/pitch-minutes.webp" width="28" height="28" alt="">Pitch Minutes</h3>
+              <p id="pitch-desc">Track playing time from the sideline so every kid gets a fair share, with one-tap substitutions.</p>
+              <span class="action" id="pitch-action">App Store <span aria-hidden="true">↗</span></span>
             </div>
           </a>
-          <a class="app claw" href="/claw/" style="--accent:#ff68c7" aria-labelledby="claw-action claw-title" aria-describedby="claw-desc">
-            <div class="cover"><img src="/apps/covers/claw-game.webp" width="1050" height="700" alt=""></div>
+          <a class="app" href="https://apps.apple.com/us/app/patio-finder-drinks-outside/id6789832868" target="_blank" rel="noopener noreferrer" style="--accent:#f2994a" aria-labelledby="patio-action patio-title" aria-describedby="patio-desc">
+            <div class="cover"><img src="/apps/covers/patio-finder.webp" width="960" height="640" alt=""></div>
             <div class="details">
-              <span class="platform">Web, best on iPad</span>
-              <h3 id="claw-title">Claw <span>Game</span></h3>
-              <p id="claw-desc">Earn tokens at the Math ATM, then drop the claw and collect prizes for your shelf.</p>
-              <span class="action" id="claw-action">Play</span>
+              <span class="platform">iPhone</span>
+              <h3 id="patio-title"><img class="icon" src="/apps/icons/patio-finder.webp" width="28" height="28" alt="">Patio Finder</h3>
+              <p id="patio-desc">Find a nearby patio for drinks outside, then follow the compass arrow to it.</p>
+              <span class="action" id="patio-action">App Store <span aria-hidden="true">↗</span></span>
+            </div>
+          </a>
+          <a class="app" href="https://apps.apple.com/us/app/foresome-golf-tee-times/id6789334608" target="_blank" rel="noopener noreferrer" style="--accent:#3fc47c" aria-labelledby="foresome-action foresome-title" aria-describedby="foresome-desc">
+            <div class="cover screen"><img src="/apps/covers/foresome-screen.webp" width="600" height="1300" alt=""></div>
+            <div class="details">
+              <span class="platform">iPhone</span>
+              <h3 id="foresome-title"><img class="icon" src="/apps/icons/foresome.webp" width="28" height="28" alt="">ForeSome</h3>
+              <p id="foresome-desc">Golf tee times that fill themselves. Set the time, text your buddies, and they reply from a link.</p>
+              <span class="action" id="foresome-action">App Store <span aria-hidden="true">↗</span></span>
             </div>
           </a>
         </div>
@@ -71,7 +81,7 @@
         <h2 id="web-heading">On the web</h2>
         <div class="grid">
           <a class="app" href="/secretsanta/" style="--accent:#ff6b5e" aria-labelledby="santa-action santa-title" aria-describedby="santa-desc">
-            <div class="cover"><img src="/apps/covers/secret-santa.webp" width="960" height="640" alt=""></div>
+            <div class="cover"><img src="/apps/covers/secret-santa.webp" width="960" height="640" alt="" loading="lazy"></div>
             <div class="details">
               <span class="platform">Web</span>
               <h3 id="santa-title">Secret Santa</h3>
@@ -89,7 +99,7 @@
             </div>
           </a>
           <a class="app" href="https://papertelegram.com/" target="_blank" rel="noopener noreferrer" style="--accent:#9cc0ff" aria-labelledby="telegram-action telegram-title" aria-describedby="telegram-desc">
-            <div class="cover"><img src="/apps/covers/paper-telegram.webp" width="960" height="640" alt="" loading="lazy"></div>
+            <div class="cover"><img src="/apps/covers/paper-telegram-printer.webp" width="960" height="640" alt="" loading="lazy"></div>
             <div class="details">
               <span class="platform">Web</span>
               <h3 id="telegram-title">Paper Telegram</h3>
@@ -106,45 +116,31 @@
               <span class="action" id="cocktails-action">Open <span aria-hidden="true">↗</span></span>
             </div>
           </a>
-        </div>
-      </section>
-      <section aria-labelledby="store-heading">
-        <h2 id="store-heading">On the App Store</h2>
-        <div class="grid">
-          <a class="app" href="https://apps.apple.com/us/app/mosaic-photo-collage-layout/id6795437010" target="_blank" rel="noopener noreferrer" style="--accent:#4da3ff" aria-labelledby="mosaic-action mosaic-title" aria-describedby="mosaic-desc">
-            <div class="cover"><img src="/apps/covers/mosaic.webp" width="960" height="640" alt="" loading="lazy"></div>
+          <a class="app hockey" href="/airhockey/" style="--accent:#4fd1ff" aria-labelledby="hockey-action hockey-title" aria-describedby="hockey-desc">
+            <div class="cover"><img src="/apps/covers/air-hockey.webp" width="1000" height="667" alt="" loading="lazy"></div>
             <div class="details">
-              <span class="platform">iPhone</span>
-              <h3 id="mosaic-title"><img class="icon" src="/apps/icons/mosaic.webp" width="28" height="28" alt="">Mosaic</h3>
-              <p id="mosaic-desc">Make photo collages on iPhone. Drag the seams to resize, adjust the borders, and save the finished image.</p>
-              <span class="action" id="mosaic-action">App Store <span aria-hidden="true">↗</span></span>
+              <span class="platform">Web, best on iPad</span>
+              <h3 id="hockey-title">Air Hockey</h3>
+              <p id="hockey-desc">Take on the computer, or put two iPads together for a head-to-head match.</p>
+              <span class="action" id="hockey-action">Play</span>
             </div>
           </a>
-          <a class="app" href="https://apps.apple.com/us/app/pitch-minutes-soccer-timer/id6819320665" target="_blank" rel="noopener noreferrer" style="--accent:#4fd1b5" aria-labelledby="pitch-action pitch-title" aria-describedby="pitch-desc">
-            <div class="cover"><img src="/apps/covers/pitch-minutes.webp" width="960" height="640" alt="" loading="lazy"></div>
+          <a class="app recroom" href="/recroom/" style="--accent:#e6c877" aria-labelledby="recroom-action recroom-title" aria-describedby="recroom-desc">
+            <div class="cover"><img src="/apps/covers/rec-room.webp" width="1000" height="667" alt="" loading="lazy"></div>
             <div class="details">
-              <span class="platform">iPhone and iPad</span>
-              <h3 id="pitch-title"><img class="icon" src="/apps/icons/pitch-minutes.webp" width="28" height="28" alt="">Pitch Minutes</h3>
-              <p id="pitch-desc">Track playing time from the sideline so every kid gets a fair share, with one-tap substitutions.</p>
-              <span class="action" id="pitch-action">App Store <span aria-hidden="true">↗</span></span>
+              <span class="platform">Web, best on iPad</span>
+              <h3 id="recroom-title">Rec Room</h3>
+              <p id="recroom-desc">Shuffleboard, darts, bowling and more on a table that runs across two iPads, or play the computer on one.</p>
+              <span class="action" id="recroom-action">Play</span>
             </div>
           </a>
-          <a class="app" href="https://apps.apple.com/us/app/patio-finder-drinks-outside/id6789832868" target="_blank" rel="noopener noreferrer" style="--accent:#f2994a" aria-labelledby="patio-action patio-title" aria-describedby="patio-desc">
-            <div class="cover"><img src="/apps/covers/patio-finder.webp" width="960" height="640" alt="" loading="lazy"></div>
+          <a class="app claw" href="/claw/" style="--accent:#ff68c7" aria-labelledby="claw-action claw-title" aria-describedby="claw-desc">
+            <div class="cover"><img src="/apps/covers/claw-game.webp" width="1050" height="700" alt="" loading="lazy"></div>
             <div class="details">
-              <span class="platform">iPhone</span>
-              <h3 id="patio-title"><img class="icon" src="/apps/icons/patio-finder.webp" width="28" height="28" alt="">Patio Finder</h3>
-              <p id="patio-desc">Find a nearby patio for drinks outside, then follow the compass arrow to it.</p>
-              <span class="action" id="patio-action">App Store <span aria-hidden="true">↗</span></span>
-            </div>
-          </a>
-          <a class="app" href="https://apps.apple.com/us/app/foresome-golf-tee-times/id6789334608" target="_blank" rel="noopener noreferrer" style="--accent:#3fc47c" aria-labelledby="foresome-action foresome-title" aria-describedby="foresome-desc">
-            <div class="cover screen"><img src="/apps/covers/foresome-screen.webp" width="600" height="1300" alt="" loading="lazy"></div>
-            <div class="details">
-              <span class="platform">iPhone</span>
-              <h3 id="foresome-title"><img class="icon" src="/apps/icons/foresome.webp" width="28" height="28" alt="">ForeSome</h3>
-              <p id="foresome-desc">Golf tee times that fill themselves. Set the time, text your buddies, and they reply from a link.</p>
-              <span class="action" id="foresome-action">App Store <span aria-hidden="true">↗</span></span>
+              <span class="platform">Web, best on iPad</span>
+              <h3 id="claw-title">Claw <span>Game</span></h3>
+              <p id="claw-desc">Earn tokens at the Math ATM, then drop the claw and collect prizes for your shelf.</p>
+              <span class="action" id="claw-action">Play</span>
             </div>
           </a>
         </div>
@@ -152,6 +148,24 @@
       <section aria-labelledby="soon-heading">
         <h2 id="soon-heading">Coming soon</h2>
         <div class="grid compact">
+          <article class="app soon" style="--accent:#ffcf5c" aria-labelledby="mixtape-title">
+            <div class="cover"><img src="/apps/covers/mixtape-countdown.webp" width="960" height="640" alt="" loading="lazy"></div>
+            <div class="details">
+              <span class="platform">Web</span>
+              <h3 id="mixtape-title">Mixtape Countdown</h3>
+              <p id="mixtape-desc">A weekly song contest for friends. Everyone picks a song, the group votes, and a cassette counts down to number one.</p>
+              <span class="action" id="mixtape-action">Coming soon</span>
+            </div>
+          </article>
+          <article class="app soon" style="--accent:#ff8fb1" aria-labelledby="card-title">
+            <div class="cover"><img src="/apps/covers/birthday-card.webp" width="960" height="640" alt="" loading="lazy"></div>
+            <div class="details">
+              <span class="platform">Web</span>
+              <h3 id="card-title">Birthday Card</h3>
+              <p id="card-desc">A group card signed in real handwriting. Friends photograph their notes and the card puts them together.</p>
+              <span class="action" id="card-action">Coming soon</span>
+            </div>
+          </article>
           <article class="app soon" style="--accent:#b18cff" aria-labelledby="multiplication-title">
             <div class="cover"><img src="/apps/covers/multiplication-odyssey.webp" width="960" height="640" alt="" loading="lazy"></div>
             <div class="details">
@@ -222,24 +236,6 @@
               <h3 id="piano-title">Piano Trainer</h3>
               <p id="piano-desc">An iPad behind a kids' keyboard shows which keys to press and responds to what they play.</p>
               <span class="action" id="piano-action">Coming soon</span>
-            </div>
-          </article>
-          <article class="app soon" style="--accent:#ffcf5c" aria-labelledby="mixtape-title">
-            <div class="cover"><img src="/apps/covers/mixtape-countdown.webp" width="960" height="640" alt="" loading="lazy"></div>
-            <div class="details">
-              <span class="platform">Web</span>
-              <h3 id="mixtape-title">Mixtape Countdown</h3>
-              <p id="mixtape-desc">A weekly song contest for friends. Everyone picks a song, the group votes, and a cassette counts down to number one.</p>
-              <span class="action" id="mixtape-action">Coming soon</span>
-            </div>
-          </article>
-          <article class="app soon" style="--accent:#ff8fb1" aria-labelledby="card-title">
-            <div class="cover"><img src="/apps/covers/birthday-card.webp" width="960" height="640" alt="" loading="lazy"></div>
-            <div class="details">
-              <span class="platform">Web</span>
-              <h3 id="card-title">Birthday Card</h3>
-              <p id="card-desc">A group card signed in real handwriting. Friends photograph their notes and the card puts them together.</p>
-              <span class="action" id="card-action">Coming soon</span>
             </div>
           </article>
         </div>
