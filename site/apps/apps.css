@@ -235,6 +235,9 @@ h3 .beta {
 .compact h3 .icon { width: 24px; height: 24px; margin-right: .5rem; }
 
 .soon { cursor: default; }
+/* A coming-soon app with a site to look at is a link: its pill takes the accent. */
+a.soon { cursor: pointer; }
+a.soon .action { border-color: var(--accent); color: var(--accent); }
 .soon .action {
   min-height: 32px;
   padding: .25rem .8rem;

@@ -27,6 +27,8 @@
           Open         a website or web tool (internal link or external, with an arrow)
           App Store    an app live on the App Store (external link, with an arrow)
           Coming soon  not available yet; a plain article, not a link
+          Preview      not open yet, but its own site is up to look at: a linked
+                       card in "Coming soon" (internal link, class "app soon")
         A future TestFlight state is a linked card with the pill text "TestFlight",
         in its own section directly after "On the App Store".
         The three games sit last in "On the web" and keep their /games lettering.
@@ -158,6 +160,15 @@
       <section aria-labelledby="soon-heading">
         <h2 id="soon-heading">Coming soon</h2>
         <div class="grid compact">
+          <a class="app soon" href="/stock-league/" style="--accent:#3ddc84" aria-labelledby="stock-action stock-title" aria-describedby="stock-desc">
+            <div class="cover"><img src="/apps/covers/weekly-stock-league.webp" width="960" height="640" alt="" loading="lazy"></div>
+            <div class="details">
+              <span class="platform">Web</span>
+              <h3 id="stock-title">Weekly Stock League</h3>
+              <p id="stock-desc">A weekly stock-picking league for friends. Pick five stocks, play one friend each week, and try to win the season.</p>
+              <span class="action" id="stock-action">Preview</span>
+            </div>
+          </a>
           <article class="app soon" style="--accent:#ffcf5c" aria-labelledby="mixtape-title">
             <div class="cover"><img src="/apps/covers/mixtape-countdown.webp" width="960" height="640" alt="" loading="lazy"></div>
             <div class="details">
