@@ -52,6 +52,11 @@
       "statusCode": 301
     },
     {
+      "source": "/typing",
+      "destination": "/typing/",
+      "statusCode": 301
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

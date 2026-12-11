@@ -164,6 +164,20 @@ h3 .icon {
   box-shadow: 0 0 0 1px #ffffff26;
 }
 
+h3 .beta {
+  flex: none;
+  margin-left: .55rem;
+  padding: .12rem .45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
 .details p {
   margin: 0;
   color: #bec8e2;
@@ -250,5 +264,6 @@ a:focus-visible { outline: 3px solid #ffd66b; outline-offset: 4px; }
   .hockey h3 { color: LinkText; background: none; }
   .recroom h3 { color: CanvasText; }
   .action { border: 1px solid ButtonText; color: ButtonText; background: ButtonFace; }
+  h3 .beta { color: CanvasText; }
   .app { border-color: CanvasText; }
 }

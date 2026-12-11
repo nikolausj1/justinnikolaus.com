@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en-US" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touch Typing (beta)</title>
+<meta name="description" content="Learn to type without looking, one key at a time. An early version with one lesson to try.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060C18">
+<link rel="canonical" href="https://justinnikolaus.com/typing/">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<script>
+/* Read the URL first so the theme and typeface are right before first paint. */
+(function () {
+  var P = new URLSearchParams(location.search), r = document.documentElement;
+  r.setAttribute('data-theme', P.get('theme') === 'light' ? 'light' : 'dark');
+  var F = { verdana: 'Verdana, Geneva, sans-serif', system: 'system-ui, -apple-system, sans-serif',
+            helvetica: '"Helvetica Neue", Helvetica, sans-serif', arial: 'Arial, "Helvetica Neue", sans-serif' };
+  if (F[P.get('font')]) r.style.setProperty('--letters', F[P.get('font')]);
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+html{font-size:100%}
+:root{--letters:Verdana, Geneva, sans-serif;--ui:system-ui, -apple-system, sans-serif}
+html[data-theme=dark]{
+  --bg:#060C18; --panel-bg:#0B1426; --text:#EEF3FA; --muted:#A9BAD0; --accent:#FFB300; --on-accent:#060C18;
+  --key:#0F1A30; --key-line:#6B84A8; --hand-line:#C9D5EE; --hand-skin:#16233F;
+  --done-fill:#1B2B4D; --line:#6B84A8; --rule:#2F4467;
+}
+html[data-theme=light]{
+  --bg:#FFFFFF; --panel-bg:#FFFFFF; --text:#0C0C0C; --muted:#4A4D52; --accent:#0B4FC4; --on-accent:#FFFFFF;
+  --key:#FFFFFF; --key-line:#0C0C0C; --hand-line:#0C0C0C; --hand-skin:#FFFFFF;
+  --done-fill:#E6EEFB; --line:#0C0C0C; --rule:#0C0C0C;
+}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--ui);line-height:1.3}
+button{font-family:inherit}
+.lt{font-family:var(--letters);font-weight:700}
+.field{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0}
+.app{height:100vh;display:flex;flex-direction:column}
+
+/* ---------- header ---------- */
+.hdr{flex:none;border-bottom:.1rem solid var(--rule)}
+.hdr .in{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.55rem 1.5rem;max-width:96rem;margin:0 auto}
+.who{display:flex;align-items:center;gap:.9rem;min-width:0;white-space:nowrap}
+.who .mark{width:1.7rem;height:1.7rem;color:var(--accent);flex:none}
+.who .name{font-weight:700;font-size:1.1rem}
+.who .lesson{font-size:1.05rem;color:var(--muted);padding-left:.9rem;border-left:.1rem solid var(--rule)}
+.tools{display:flex;align-items:center;gap:.6rem}
+.b{font-size:.95rem;font-weight:600;color:var(--text);background:transparent;border:.12rem solid var(--line);border-radius:.45rem;min-height:2.5rem;padding:.35rem .8rem;display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;white-space:nowrap}
+.b:focus-visible{outline:.22rem solid var(--accent);outline-offset:.15rem}
+.b[disabled]{opacity:.35;cursor:default}
+.b svg{width:1.1rem;height:1.1rem}
+.tog .st{font-size:.78rem;font-weight:700;border:.1rem solid var(--line);border-radius:1rem;padding:.05rem .5rem;min-width:2.2rem;text-align:center}
+.tog[aria-pressed=true] .st{background:var(--text);color:var(--bg);border-color:var(--text)}
+.seg{display:inline-flex}
+.seg .b{border-radius:0;margin-left:-.12rem;min-width:2.6rem;justify-content:center;padding:.2rem .6rem}
+.seg .b:first-child{border-radius:.45rem 0 0 .45rem;margin-left:0}
+.seg .b:last-child{border-radius:0 .45rem .45rem 0}
+.seg .b:focus-visible{position:relative}
+.seg .sm{font-size:.85rem;line-height:1}
+.seg .lg{font-size:1.4rem;line-height:1}
+.sep{width:.1rem;align-self:stretch;background:var(--rule);margin:0 .2rem}
+
+/* ---------- main ---------- */
+.main{flex:1 1 0;min-height:0;width:100%;max-width:96rem;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 23rem;gap:1.5rem;padding:1rem 1.5rem}
+.main.nopanel{grid-template-columns:minmax(0,1fr)}
+.col{min-height:0;min-width:0;display:flex;flex-direction:column}
+/* The lesson is one group: word, message, keyboard, hands. It sits a little above the middle. */
+.stage{flex:1 1 0;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,2fr) auto minmax(0,3fr);justify-items:center}
+.group{grid-row:2;max-width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.top{font-size:calc(1rem * var(--s,1));display:flex;flex-direction:column;align-items:center;max-width:100%;overflow:hidden}
+.round{margin:0;display:flex;align-items:center;justify-content:center;gap:.9em;font-size:.95em;color:var(--muted);font-weight:600}
+.pips{display:flex;align-items:center;gap:.4em}
+.pip{display:block;width:.8em;height:.8em;border-radius:50%;border:.14em solid var(--muted)}
+.pip.done{background:var(--text);border-color:var(--text)}
+.pip.cur{width:1.05em;height:1.05em;border:.2em solid var(--accent)}
+.word{margin:.1em 0 0;font-family:var(--letters);font-weight:400;font-size:5em;line-height:1;letter-spacing:.02em;display:flex;justify-content:center;align-items:baseline;gap:.07em;padding-top:.16em;white-space:nowrap}
+.ch{display:inline-block;min-width:.55em;text-align:center;padding:0 .04em .05em;color:var(--text);border-bottom:.045em dotted var(--text)}
+.ch.typed{color:var(--muted);border-bottom:.045em solid var(--muted)}
+.ch.now{font-size:1.12em;background:var(--accent);color:var(--on-accent);outline:.045em solid var(--text);border-radius:.06em;border-bottom:0;margin:0 .1em;padding:0 .06em;line-height:.9}
+/* a space: a blank slot with its line, as in print. When it is the next key the line turns thick and takes the highlight colour. */
+.ch.sp{min-width:.62em}
+.ch.sp .strut{visibility:hidden}
+.ch.sp.now{font-size:1em;background:none;outline:0;border-radius:0;line-height:inherit;padding:0 .04em .05em;border-bottom:.11em solid var(--accent)}
+.nextw{margin:.5em 0 .1em;font-size:1em;color:var(--muted)}
+.nextw .lt{font-weight:400;color:var(--text)}
+.msg{margin:0;font-size:1.35em;height:2em;line-height:2em;white-space:nowrap}
+.msg b{font-weight:700}
+.msg .lt{font-size:1.15em}
+.msg .tile{display:inline-block;min-width:1.7em;line-height:1.45;border:.11em dashed var(--text);border-radius:.22em;padding:0 .3em;vertical-align:middle;text-align:center;font-size:1em}
+.msg .tile.want{border-style:solid;background:var(--accent);color:var(--on-accent)}
+.msg .tile.wide{font-family:var(--ui);font-weight:700;font-size:.8em;letter-spacing:.05em;line-height:1.8}
+.guide{margin-top:calc(1.1rem * var(--s,1));line-height:0}
+.foot{flex:none;display:flex;justify-content:space-between;gap:1.5rem;font-size:.9rem;color:var(--muted);padding-top:.5rem;border-top:.06rem solid var(--rule);white-space:nowrap}
+.foot span{overflow:hidden;text-overflow:ellipsis}
+.foot span:last-child{flex:none}
+
+/* ---------- keyboard and hands (one SVG) ---------- */
+svg.kb{display:block}
+.k rect{fill:var(--key);stroke:var(--key-line);stroke-width:2}
+.k text{fill:var(--text);font-family:var(--letters);font-weight:400;font-size:25px;text-anchor:middle;dominant-baseline:central}
+.k text.sp{font-family:var(--ui);font-size:15px;font-weight:700;letter-spacing:1px;fill:var(--muted)}
+.k rect.bump{fill:var(--text);stroke:none}
+.k.next rect{fill:var(--accent);stroke:var(--text);stroke-width:4}
+.k.next text,.k.next text.sp{fill:var(--on-accent);font-weight:700}
+.k.next rect.bump{fill:var(--on-accent);stroke:none}
+.k.wrong rect{stroke:var(--text);stroke-width:4;stroke-dasharray:9 6}
+.k.wrong rect.bump{stroke:none}
+.hand .skin{fill:var(--hand-skin)}
+.hand .ink{fill:var(--hand-line)}
+
+/* ---------- a correct key: feedback that builds with keys right in a row ---------- */
+.ch.pop{border-radius:.06em;animation:pop .3s cubic-bezier(.3,1.5,.5,1),popfade .34s ease-out}
+@keyframes pop{0%{transform:scale(1.24)}100%{transform:scale(1)}}
+@keyframes popfade{0%,20%{background-color:var(--accent);color:var(--on-accent);border-bottom-color:var(--accent)}}
+.ch.sp.pop{animation:popsp .3s ease-out}
+@keyframes popsp{0%{border-bottom-color:var(--accent);transform:scaleX(1.3)}100%{transform:scaleX(1)}}
+.word.enter{animation:enter .26s .1s ease-out both}
+@keyframes enter{0%{transform:translateY(.12em);opacity:0}100%{transform:none;opacity:1}}
+.pip.pop{animation:pip .34s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pip{0%{transform:scale(2)}100%{transform:scale(1)}}
+.k.hit{transform-box:fill-box;transform-origin:center;animation:keyhit .26s cubic-bezier(.3,.6,.3,1)}
+@keyframes keyhit{0%{transform:scale(.86)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.k.hit rect:not(.bump){animation:keyfill .36s ease-out}
+.k.hit text,.k.hit rect.bump{animation:keyink .36s ease-out}
+@keyframes keyfill{0%,30%{fill:var(--accent)}}
+@keyframes keyink{0%,30%{fill:var(--on-accent)}}
+.hand .tap{animation:tap .4s ease-out forwards}
+@keyframes tap{0%{opacity:1}100%{opacity:0}}
+.steps li.newtick .bx{animation:pip .34s cubic-bezier(.3,1.5,.5,1)}
+.band.fresh{animation:band .5s ease-out}
+@keyframes band{0%{opacity:0}40%{fill:var(--text)}100%{opacity:1}}
+.fin.rise>*{animation:rise .42s cubic-bezier(.2,.8,.3,1) both}
+.fin.rise>*:nth-child(2){animation-delay:.07s}.fin.rise>*:nth-child(3){animation-delay:.14s}.fin.rise>*:nth-child(4){animation-delay:.21s}.fin.rise>*:nth-child(5){animation-delay:.28s}
+@keyframes rise{0%{transform:translateY(.7em);opacity:0}100%{transform:none;opacity:1}}
+/* effects that must outlive a redraw live in one layer over the page */
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+#fx>*{position:absolute;display:block;font-style:normal}
+.ring{box-sizing:border-box;border:.2rem solid var(--accent);border-radius:.4rem;animation:ring .44s ease-out forwards}
+@keyframes ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.6);opacity:0}}
+.spark{background:var(--accent);animation:spark .58s cubic-bezier(.15,.7,.3,1) forwards}
+.spark.t{background:var(--text)}
+.spark.c{border-radius:50%}
+@keyframes spark{0%{transform:translate(-50%,-50%);opacity:1}65%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.3);opacity:0}}
+.ghost{margin:0;transform-origin:center;animation:ghost .5s cubic-bezier(.3,.7,.4,1) forwards}
+.ghost .ch,.ghost .ch.typed{color:var(--accent);border-bottom-color:var(--accent)}
+@keyframes ghost{0%{opacity:1;transform:none}70%{opacity:.9}100%{opacity:0;transform:translate(var(--gx,0px),var(--gy,-.32em)) scale(var(--gs,1))}}
+@media (prefers-reduced-motion:reduce){
+  .ch.pop,.ch.sp.pop,.word.enter,.pip.pop,.k.hit,.k.hit rect,.k.hit text,.hand .tap,.steps li.newtick .bx,.band.fresh,.fin.rise>*{animation:none!important}
+  #fx{display:none}
+}
+
+/* ---------- done ---------- */
+.fin{grid-row:2;font-size:calc(1.2rem * var(--s,1));display:grid;gap:1.1em;justify-items:center;max-width:min(44em,100%);text-align:center}
+.fin h1{margin:0;font-size:2.6em;line-height:1.1}
+.fin .sub{margin:0;font-size:1.5em;color:var(--muted)}
+.facts{margin:.2em 0 0;padding:0;list-style:none;display:grid;gap:.6em;width:100%}
+.facts li{font-size:1.45em;padding:.35em .7em;border:.06rem solid var(--rule);border-left:.2em solid var(--accent);background:var(--panel-bg);text-align:left}
+.btns{display:flex;gap:1em;flex-wrap:wrap;justify-content:center;margin-top:.4em}
+.btn{font-size:1.3em;font-weight:700;padding:.55em 1.15em;border:.14em solid var(--text);background:transparent;color:var(--text);cursor:pointer;border-radius:.3em}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn:focus-visible,.btn.is-focus{outline:.23em solid var(--text);outline-offset:.2em}
+.plain{display:flex;gap:.35em;width:100%;max-width:30em}
+.plain i{flex:1 1 0;height:1.2em;border:.12em solid var(--muted);border-radius:.2em}
+.plain i.done{background:var(--accent);border-color:var(--accent)}
+.plaincap{margin:-.5em 0 0;font-size:.95em;color:var(--muted)}
+
+/* ---------- launch panel ---------- */
+.panel{align-self:start;max-height:100%;min-width:0;border:.1rem solid var(--line);background:var(--panel-bg);padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.55rem;overflow:auto}
+.panel>*{flex:none}
+.plabel{margin:0;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.wo{margin:.1rem 0 0;font-size:1.05rem;font-weight:700}
+.pname{margin:0;font-size:1.5rem;font-weight:700;line-height:1.1}
+.rk{height:clamp(11rem, calc(100vh - 33.5rem), 26rem);margin:.2rem 0}
+.rk svg{display:block;width:100%;height:100%}
+.part .s,.part .l{stroke-linejoin:round}
+.part .l{fill:none}
+.part.done .s{fill:var(--done-fill);stroke:var(--text);stroke-width:2.5}
+.part.done .l{stroke:var(--text);stroke-width:2}
+.part.cur .base{fill:var(--panel-bg);stroke:none}
+.part.cur .o{fill:none;stroke:var(--accent);stroke-width:3.5}
+.part .d{fill:none;stroke:var(--text);stroke-width:1.1;opacity:.5}
+.dim path{fill:none;stroke:var(--muted);stroke-width:1.2}
+.dim text{fill:var(--muted);font-family:var(--ui);font-size:13px;text-anchor:middle}
+.part.nb .s{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 5}
+.part.nb .l{stroke:var(--muted);stroke-width:2;stroke-dasharray:6 5}
+.band{fill:none;stroke:var(--accent);stroke-width:1;opacity:.6}
+.band.full{fill:var(--accent);stroke:var(--panel-bg);stroke-width:1.6;opacity:1}
+.stand{fill:var(--done-fill);stroke:var(--text);stroke-width:2.2}
+.lab text{font-family:var(--ui);font-size:16px;font-weight:500}
+.lab.done text,.lab.cur text{fill:var(--text)}
+.lab.cur text{font-weight:800}
+.lab.nb text{fill:var(--muted)}
+.lab line{stroke-width:1.5}
+.lab.done line{stroke:var(--text)}
+.lab.cur line{stroke:var(--accent);stroke-width:3}
+.lab.nb line{stroke:var(--muted);stroke-dasharray:3 3}
+.lab circle{fill:var(--text)}
+.lab.cur circle{fill:var(--accent)}
+.lab.nb circle{fill:var(--panel-bg);stroke:var(--muted);stroke-width:1.5}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:.15rem}
+.steps li{display:flex;align-items:center;gap:.5rem;font-size:.84rem;line-height:1.15;padding:.18rem .45rem .18rem 1.1rem;position:relative;color:var(--muted);border:.14rem solid transparent}
+.steps .n{font-variant-numeric:tabular-nums;width:1.3rem;flex:none}
+.steps .bx{width:1rem;height:1rem;flex:none}
+.steps .bx rect{fill:none;stroke:var(--muted);stroke-width:1.8}
+.steps .bx path{display:none;fill:none;stroke:var(--on-accent);stroke-width:2.8;stroke-linecap:square}
+.steps li.done{color:var(--text)}
+.steps li.done .bx rect{fill:var(--accent);stroke:var(--accent)}
+.steps li.done .bx path{display:block}
+.steps li.cur{color:var(--text);font-weight:700;border-color:var(--text);border-radius:.25rem}
+.steps li.cur .bx rect{stroke:var(--text);stroke-width:2.6}
+.steps li.cur::before{content:"";position:absolute;left:.15rem;top:50%;margin-top:-.32rem;border:.32rem solid transparent;border-left:.5rem solid var(--accent)}
+.mission{display:flex;gap:.45rem;align-items:flex-start;margin-top:.3rem}
+.mg{display:flex;flex-direction:column;align-items:center;gap:.25rem;min-width:0}
+.mg .marks{display:flex;gap:.18rem;width:100%;justify-content:center}
+.mg .m{flex:1 1 0;max-width:1.4rem;height:1rem;border:.1rem solid var(--muted);border-radius:.15rem;background:transparent}
+.mg .m.done{background:var(--accent);border-color:var(--accent)}
+.mg .m.cur{border:.2rem solid var(--accent);height:1.2rem;margin-top:-.1rem}
+.mg .gl{font-size:.64rem;line-height:1.1;color:var(--muted);text-align:center;font-weight:600}
+@media (max-height:48rem){
+  .steps li{padding-top:.05rem;padding-bottom:.05rem;font-size:.8rem}
+  .panel{padding-top:.6rem;padding-bottom:.6rem;gap:.35rem}
+}
+
+/* ---------- launch theme off: a plain graphite dark theme, nothing that reads as space ---------- */
+html[data-theme=dark][data-launch=false]{
+  --bg:#141414; --panel-bg:#1E1E1E; --text:#F2F2F2; --muted:#B8B8B8;
+  --key:#202020; --key-line:#8C8C8C; --hand-line:#D8D8D8; --hand-skin:#2A2A2A;
+  --done-fill:#2C2C2C; --line:#8C8C8C; --rule:#3C3C3C;
+}
+/* ---------- settings button in the header ---------- */
+.b[hidden]{display:none}
+#mark{display:flex}
+#stog[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+@media (max-width:72rem){#stog .lbl{display:none}.tools{gap:.4rem}.hdr .b{padding-left:.6rem;padding-right:.6rem}}
+.main.setmain{display:block;overflow:auto}
+
+.set{font-size:calc(1em * var(--s,1));max-width:90em;margin:0 auto;display:grid;gap:1em}
+.set .b{font-size:.95em;min-height:2.5em;padding:.35em .8em;border-width:.12em;border-radius:.45em;gap:.5em}
+.set .b svg{width:1.1em;height:1.1em}
+.set .seg .b{min-width:2.6em;padding:.2em .6em;margin-left:-.12em;border-radius:0}
+.set .seg .b:first-child{border-radius:.45em 0 0 .45em;margin-left:0}
+.set .seg .b:last-child{border-radius:0 .45em .45em 0}
+.set .seg .sm{font-size:.85em}
+.set .seg .lg{font-size:1.4em}
+.set .seg .b[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.set .b.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.set .b.primary:focus-visible{outline-color:var(--text)}
+.set .b.danger{background:var(--text);color:var(--bg);border-color:var(--text)}
+.sethead{display:flex;align-items:center;gap:1em 1.5em;flex-wrap:wrap}
+.sethead h1{margin:0;font-size:1.7em;line-height:1.2}
+.sethead #back{margin-left:auto}
+.whobar{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+.whobar .wl{font-weight:700;margin-right:.2em}
+.whobar .b[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.whobar .b[aria-pressed=true] .lm{fill:var(--bg)}
+.said{margin:0;padding:.45em .8em;border-left:.25em solid var(--accent);background:var(--panel-bg);font-weight:600;justify-self:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23em),1fr));gap:1.25em;align-items:start}
+.card{border:.1em solid var(--line);background:var(--panel-bg);padding:1.1em 1.25em 1.3em;min-width:0}
+.card h2{margin:0 0 .3em;font-size:1.3em;line-height:1.2;display:flex;align-items:center;gap:.55em}
+.card h3{margin:1.2em 0 .45em;font-size:.78em;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.lm{width:1.05em;height:1.05em;flex:none;fill:var(--accent)}
+.card h2 .lm{width:1.3em;height:1.3em}
+.hint{margin:.2em 0 0;font-size:.92em;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.6em 0;border-top:.06em solid var(--rule)}
+.row:first-of-type{margin-top:.8em}
+.rl{display:grid;gap:.1em;min-width:0}
+.rl b{font-size:1.05em}
+.rl span{font-size:.9em;color:var(--muted)}
+.rc{display:flex;align-items:center;gap:.7em;flex:none}
+.ro{font-size:.9em;color:var(--muted);white-space:nowrap}
+.sw{display:inline-flex;align-items:center;gap:.6em;font-size:1em;font-weight:700;color:var(--text);background:transparent;border:0;padding:.3em;cursor:pointer;border-radius:2em}
+.sw i{width:3.2em;height:1.8em;border-radius:1em;border:.14em solid var(--text);position:relative;flex:none}
+.sw i::after{content:"";position:absolute;top:.2em;left:.22em;width:1.12em;height:1.12em;border-radius:50%;background:var(--text)}
+.sw[aria-pressed=true] i{background:var(--accent);border-color:var(--accent)}
+.sw[aria-pressed=true] i::after{left:1.58em;background:var(--on-accent)}
+.sw span{min-width:1.9em;text-align:left}
+.sw:focus-visible{outline:.22em solid var(--accent);outline-offset:.1em}
+.sw[disabled]{opacity:.4;cursor:default}
+.bigstat{margin:.7em 0 .5em;font-size:1.1em}
+.bigstat b{font-size:2.6em;line-height:1;margin-right:.2em}
+.set .plain{max-width:none;font-size:1em}
+.set .plain i.cur{border-color:var(--accent);border-width:.2em}
+.kv{margin:.9em 0 0;display:grid;grid-template-columns:auto 1fr;gap:.45em 1em;font-size:1em}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600}
+.kbars{margin:0;padding:0;list-style:none;display:grid;gap:.4em}
+.kbars li{display:grid;grid-template-columns:2.1em 1fr 4.6em 3.6em;align-items:center;gap:.6em;font-size:.95em}
+.kc{display:grid;place-items:center;height:2.1em;border:.1em solid var(--key-line);border-radius:.35em;background:var(--key);font-weight:400;font-size:1.05em}
+.bar{height:.7em;border:.08em solid var(--muted);border-radius:.4em;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--text)}
+.kn{white-space:nowrap;color:var(--muted)}
+.tk{font-size:.75em;font-weight:800;border:.1em solid var(--text);border-radius:1em;padding:.02em .45em;text-align:center}
+.empty{margin:.9em 0 0;font-size:1.05em}
+.gatebtn{margin-top:.9em;display:flex;align-items:center;gap:1em;width:100%;text-align:left;font-size:1.05em;font-weight:600;color:var(--text);background:transparent;border:.14em dashed var(--line);border-radius:.6em;padding:.9em 1em;cursor:pointer}
+.gatebtn:focus-visible{outline:.22em solid var(--accent);outline-offset:.15em}
+.gatebtn svg{width:3.4em;height:3.4em;flex:none}
+.learners{margin:0;padding:0;list-style:none;display:grid;gap:.6em}
+.learners li{border:.06em solid var(--rule);padding:.65em .75em;display:grid;gap:.55em;background:var(--bg)}
+.lrow{display:flex;align-items:center;gap:.5em;font-size:1.1em;flex-wrap:wrap}
+.lrow .ln{margin-left:auto;font-size:.9em;color:var(--muted)}
+.tag{font-size:.72em;font-weight:800;letter-spacing:.04em;border:.1em solid var(--text);border-radius:1em;padding:.04em .5em}
+.lbtns{display:flex;gap:.5em;flex-wrap:wrap}
+.confirm p{margin:0 0 .55em;font-size:.98em}
+.addrow{display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+.addrow label{font-weight:600}
+.addrow input{font:inherit;font-size:1em;color:var(--text);background:var(--bg);border:.12em solid var(--line);border-radius:.4em;padding:.35em .55em;width:11em;min-height:2.2em}
+.addrow input:focus-visible{outline:.22em solid var(--accent);outline-offset:.1em}
+.set .lbtns .b,.set .addrow .b,.set .b.small{min-height:2.2em;font-size:.9em;padding:.25em .7em}
+.gh2{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.gh2 h2{margin:0}
+.gatebtn .trk{fill:none;stroke:var(--rule);stroke-width:4}
+.gatebtn .fill{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center}
+.gatebtn.holding .fill{animation:gate 3s linear forwards}
+@keyframes gate{to{stroke-dashoffset:0}}
+.gatebtn text{fill:var(--text);font-family:var(--letters);font-size:19px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr"><div class="in">
+    <div class="who">
+      <span id="mark"></span>
+      <span class="name" id="who">Comet</span><span class="lesson">Lesson 3: A and L</span>
+    </div>
+    <div class="tools">
+      <button type="button" class="b tog" id="ktog" aria-pressed="true">Keys <span class="st">On</span></button>
+      <button type="button" class="b tog" id="htog" aria-pressed="true">Hands <span class="st">On</span></button>
+      <button type="button" class="b tog" id="ptog" aria-pressed="true">Launch panel <span class="st">On</span></button>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="seg" role="group" aria-label="Text size">
+        <button type="button" class="b" id="smaller" aria-label="Smaller text" title="Smaller text"><span class="sm">A</span></button>
+        <button type="button" class="b" id="larger" aria-label="Larger text" title="Larger text"><span class="lg">A</span></button>
+      </span>
+      <button type="button" class="b" id="ttog"></button>
+      <button type="button" class="b" id="stog" aria-pressed="false" title="Settings (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9.5M18.5 7H20M4 12h2.5M11.5 12H20M4 17h11.5"/><circle cx="16" cy="7" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="18" cy="17" r="2.4"/></svg><span class="lbl">Settings</span></button>
+    </div>
+  </div></header>
+  <main class="main" id="main"></main>
+</div>
+<div id="fx" aria-hidden="true"></div>
+<input class="field" id="field" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here">
+
+<script>
+/* The hand was drawn once (a generated line illustration), traced to paths, and split into fingers.
+   Units: HAND.unit per key pitch. x = 0 is the index fingertip, y = 0 the top of the middle finger. */
+var HAND = {"unit":200.0,"skin":"M211 1Q196 0 183 4Q171 8 159 19Q147 29 139 43Q132 57 129 74Q125 91 120 236Q114 381 115 495Q117 610 115 634Q113 659 110 674Q107 689 105 689Q103 689 102 683Q100 677 96 640Q91 602 90 545Q89 487 85 432Q82 376 80 298Q78 219 76 198Q75 178 70 161Q66 144 62 136Q58 129 50 121Q42 113 32 108Q23 103 7 102Q-8 101 -16 103Q-24 105 -34 111Q-44 117 -56 132Q-67 147 -73 168Q-79 190 -82 222Q-85 254 -87 363Q-89 473 -82 576Q-76 679 -76 714Q-76 748 -79 778Q-82 808 -84 812Q-85 815 -87 808Q-89 801 -90 764Q-91 726 -94 705Q-97 684 -106 654Q-114 624 -126 599Q-138 575 -149 563Q-160 552 -166 548Q-172 545 -182 542Q-192 539 -203 539Q-214 539 -223 541Q-232 543 -239 547Q-245 551 -254 562Q-263 572 -267 583Q-271 594 -271 611Q-272 628 -266 664Q-261 700 -260 737Q-259 774 -250 823Q-242 872 -240 943Q-238 1014 -235 1027Q-232 1041 -225 1060Q-219 1079 -183 1148Q-148 1218 -132 1243Q-117 1269 -84 1311Q-51 1353 -41 1374Q-31 1395 -27 1416Q-23 1438 -21 1474Q-19 1509 -19 1662Q-19 1814 227 1814Q473 1814 471 1673Q469 1531 471 1498Q473 1465 476 1440Q480 1415 489 1388Q498 1360 528 1304Q558 1248 575 1205Q593 1163 606 1122Q619 1081 629 1034Q638 987 640 952Q642 916 639 860Q636 803 640 768Q643 733 652 678Q660 623 667 545Q673 467 672 420Q671 373 666 354Q661 335 657 327Q652 319 646 313Q640 307 629 302Q619 297 605 296Q590 296 581 299Q572 302 561 311Q549 321 544 330Q539 339 534 351Q530 362 527 382Q523 402 520 470Q517 537 512 597Q506 657 501 685Q497 714 492 730Q488 747 486 749Q485 752 482 738Q479 725 479 699Q479 673 484 590Q489 506 488 356Q487 206 485 188Q483 171 480 158Q476 144 471 135Q465 125 459 119Q453 113 445 108Q436 103 423 101Q410 99 403 99Q397 100 387 103Q378 106 370 111Q362 117 352 131Q341 145 338 155Q335 164 333 179Q331 195 323 411Q315 626 311 656Q307 685 305 687Q303 689 299 675Q296 661 294 641Q292 622 293 486Q293 351 292 240Q290 130 288 103Q286 77 284 66Q281 55 277 46Q273 36 263 25Q253 13 239 7Q226 1 211 1Z","ink":"M-136 729Q-136 726 -139 724Q-143 723 -150 721Q-156 720 -169 721Q-182 721 -196 727Q-210 732 -216 736Q-221 739 -223 742Q-225 745 -224 747Q-224 748 -221 748Q-219 749 -206 742Q-194 735 -183 732Q-173 730 -155 731Q-137 732 -136 729ZM559 488Q557 489 557 491Q557 493 559 494Q560 495 571 492Q581 489 592 489Q602 489 611 492Q620 494 626 497Q631 500 633 500Q635 500 636 499Q637 498 637 495Q636 493 631 490Q626 487 620 485Q613 482 605 481Q598 480 584 481Q571 482 566 484Q560 486 559 488ZM369 323Q363 327 363 328Q363 329 366 331Q368 333 377 329Q386 326 393 325Q400 323 415 325Q429 326 438 329Q446 333 448 333Q450 333 451 332Q452 331 452 328Q452 326 447 323Q441 320 429 317Q416 314 407 314Q398 314 386 317Q374 320 369 323ZM-43 322Q-48 326 -47 328Q-46 331 -43 331Q-40 331 -29 326Q-18 322 -4 322Q11 321 17 322Q23 323 29 326Q36 329 40 329Q43 328 43 326Q43 323 37 320Q31 316 22 314Q12 311 -4 312Q-19 313 -29 316Q-38 319 -43 322ZM159 243Q158 245 158 247Q158 249 159 250Q160 251 162 251Q165 251 176 247Q186 243 204 242Q221 242 230 244Q239 246 244 249Q249 251 251 251Q253 251 254 250Q255 249 255 247Q255 245 249 242Q244 238 228 234Q213 231 201 231Q190 232 183 234Q176 236 168 239Q161 242 159 243ZM211 1Q196 0 183 4Q171 8 159 19Q147 29 139 43Q132 57 129 74Q125 91 120 236Q114 381 114 445Q114 509 115 559Q117 610 115 634Q113 659 110 674Q107 689 105 689Q103 689 102 683Q100 677 96 640Q91 602 90 545Q89 487 85 432Q82 376 80 298Q78 219 76 198Q75 178 70 161Q66 144 62 136Q58 129 50 121Q42 113 32 108Q23 103 17 102Q11 101 1 101Q-8 101 -16 103Q-24 105 -34 111Q-44 117 -49 121Q-54 126 -61 136Q-67 147 -73 168Q-79 190 -82 222Q-85 254 -87 363Q-89 473 -87 512Q-85 551 -81 615Q-76 679 -76 714Q-76 748 -79 778Q-82 808 -84 812Q-85 815 -87 808Q-89 801 -90 764Q-91 726 -94 705Q-97 684 -106 654Q-114 624 -118 615Q-121 606 -130 590Q-138 575 -142 569Q-147 564 -153 558Q-160 552 -166 548Q-172 545 -182 542Q-192 539 -203 539Q-214 539 -223 541Q-232 543 -239 547Q-245 551 -251 557Q-257 563 -260 568Q-263 572 -267 583Q-271 594 -271 611Q-272 628 -266 664Q-261 700 -260 737Q-259 774 -253 805Q-246 836 -244 854Q-242 872 -241 931Q-240 991 -239 1002Q-238 1014 -235 1027Q-232 1041 -225 1060Q-219 1079 -207 1104Q-195 1129 -171 1174Q-148 1218 -132 1243Q-117 1269 -88 1303Q-60 1338 -55 1345Q-51 1353 -44 1365Q-37 1378 -34 1386Q-31 1395 -27 1416Q-23 1438 -21 1474Q-19 1509 -19 1662Q-19 1814 -10 1814Q-1 1814 -1 1669Q-1 1523 -2 1487Q-4 1451 -7 1430Q-10 1408 -14 1391Q-19 1374 -26 1360Q-34 1345 -44 1331Q-54 1317 -78 1287Q-102 1258 -120 1229Q-137 1200 -165 1145Q-194 1091 -204 1062Q-215 1034 -219 1012Q-222 990 -223 932Q-224 875 -226 855Q-228 834 -234 804Q-240 774 -242 738Q-243 701 -248 667Q-254 632 -254 616Q-254 599 -253 597Q-251 595 -250 597Q-249 599 -248 607Q-246 616 -242 629Q-237 643 -233 647Q-228 652 -223 654Q-218 655 -212 655Q-206 655 -194 652Q-182 649 -175 646Q-168 642 -165 639Q-162 636 -160 629Q-158 623 -158 618Q-158 613 -159 603Q-161 593 -164 584Q-167 575 -167 572Q-166 570 -159 578Q-152 587 -143 604Q-135 620 -128 641Q-121 661 -118 677Q-114 693 -111 718Q-108 744 -107 778Q-106 812 -103 830Q-100 848 -96 860Q-93 872 -103 912Q-113 952 -114 966Q-115 979 -114 982Q-112 986 -97 941Q-83 897 -78 877Q-72 857 -67 828Q-63 800 -61 780Q-59 760 -58 721Q-58 683 -64 597Q-70 511 -70 464Q-71 417 -70 393Q-69 368 -69 331Q-69 293 -67 256Q-65 218 -62 198Q-59 178 -54 164Q-48 149 -46 149Q-44 149 -45 164Q-46 178 -44 189Q-42 200 -37 206Q-32 213 -27 216Q-22 219 -17 220Q-12 221 4 221Q19 220 27 216Q35 212 38 207Q42 202 44 196Q46 190 47 170Q48 150 51 155Q53 160 55 173Q58 185 59 202Q60 219 61 284Q63 350 67 417Q71 483 72 524Q72 565 74 599Q76 632 78 651Q81 670 84 684Q87 697 90 706Q94 714 96 717Q99 720 101 721Q103 723 108 721Q112 720 116 714Q120 707 124 691Q129 675 130 660Q132 644 133 584Q133 523 132 471Q131 418 135 283Q139 148 142 115Q144 83 146 75Q148 66 152 57Q156 48 158 49Q159 51 159 73Q159 95 162 105Q166 114 171 119Q177 124 186 127Q196 130 208 130Q220 130 230 126Q240 123 246 116Q253 109 254 104Q256 99 257 75Q259 52 261 55Q263 58 265 64Q267 71 269 99Q272 126 274 234Q275 343 275 482Q274 620 276 640Q278 660 281 676Q284 691 288 701Q292 711 297 714Q302 718 306 717Q310 715 313 713Q315 711 318 705Q321 699 325 684Q328 669 330 653Q332 637 334 561Q337 485 340 418Q344 351 345 286Q346 221 348 202Q350 183 352 172Q355 161 359 153Q363 144 364 169Q366 194 369 200Q372 207 375 210Q378 213 382 215Q386 218 393 219Q399 221 410 221Q421 221 431 218Q441 214 445 209Q450 204 453 195Q456 186 456 169Q456 152 457 150Q458 149 460 153Q462 156 464 167Q467 178 468 192Q469 206 469 287Q469 369 470 399Q471 428 471 472Q471 516 467 587Q462 659 461 687Q461 715 464 738Q467 761 470 768Q473 776 476 779Q479 782 482 782Q485 783 487 782Q489 780 493 776Q497 772 500 766Q503 760 510 731Q517 702 521 678Q524 653 528 609Q533 565 537 482Q541 399 545 381Q548 363 554 351Q559 338 560 337Q562 335 563 336Q564 337 563 357Q563 376 565 382Q566 387 572 393Q578 399 586 402Q594 404 607 403Q619 403 623 401Q628 399 631 396Q635 393 638 385Q642 376 643 361Q643 346 644 346Q646 345 649 358Q653 370 655 394Q657 417 656 445Q655 473 651 531Q646 589 632 688Q619 788 619 813Q618 839 621 877Q624 914 624 930Q624 946 620 981Q616 1015 609 1044Q602 1074 588 1118Q574 1163 557 1202Q541 1242 530 1263Q519 1284 507 1305Q495 1325 486 1345Q476 1365 470 1386Q463 1408 459 1430Q456 1451 454 1475Q452 1498 452 1525Q451 1552 453 1627Q455 1703 455 1759Q455 1814 464 1814Q473 1814 473 1757Q473 1700 471 1615Q469 1531 471 1498Q473 1465 476 1440Q480 1415 482 1406Q485 1396 491 1378Q498 1360 528 1304Q558 1248 575 1205Q593 1163 606 1122Q619 1081 624 1061Q629 1041 634 1014Q638 987 640 967Q642 946 642 931Q642 916 639 878Q636 839 636 821Q636 803 640 768Q643 733 652 678Q660 623 664 580Q669 537 671 502Q673 467 673 430Q673 394 672 384Q671 373 666 354Q661 335 657 327Q652 319 646 313Q640 307 629 302Q619 297 605 296Q590 296 581 299Q572 302 561 311Q549 321 544 330Q539 339 534 351Q530 362 527 382Q523 402 520 470Q517 537 512 597Q506 657 501 685Q497 714 492 730Q488 747 486 749Q485 752 483 748Q481 744 480 735Q479 725 479 699Q479 673 483 620Q487 568 488 537Q489 506 488 441Q487 376 487 291Q487 206 485 188Q483 171 480 158Q476 144 471 135Q465 125 459 119Q453 113 445 108Q436 103 423 101Q410 99 403 99Q397 100 387 103Q378 106 370 111Q362 117 355 124Q349 132 345 139Q341 145 338 155Q335 164 333 179Q331 195 329 227Q327 259 326 325Q325 391 322 439Q319 487 317 557Q315 626 313 648Q310 670 308 678Q307 685 305 687Q303 689 301 685Q299 682 298 672Q296 661 294 641Q292 622 293 486Q293 351 292 240Q290 130 288 103Q286 77 284 66Q281 55 277 46Q273 36 263 25Q253 13 248 10Q243 7 234 4Q226 1 211 1ZM-199 555Q-192 556 -189 557Q-185 559 -182 565Q-178 570 -174 584Q-170 599 -168 611Q-167 623 -169 627Q-171 631 -178 636Q-185 641 -194 643Q-203 646 -211 646Q-219 646 -221 645Q-222 644 -227 640Q-231 635 -234 623Q-238 611 -240 593Q-243 576 -241 572Q-239 569 -233 564Q-226 559 -216 557Q-206 554 -199 555ZM580 319Q584 315 591 313Q598 311 605 312Q613 313 619 315Q625 317 629 321Q632 325 634 330Q635 335 634 356Q632 376 630 382Q628 387 623 390Q619 393 614 394Q608 396 600 395Q592 394 587 393Q582 391 578 386Q574 381 572 375Q571 368 572 347Q574 327 575 325Q576 322 580 319ZM-22 122Q-18 120 -13 119Q-8 118 4 118Q17 119 23 122Q29 125 32 129Q35 133 36 141Q37 148 37 168Q36 189 34 195Q31 201 26 205Q22 209 13 211Q5 213 -4 212Q-13 212 -18 210Q-23 208 -28 203Q-32 197 -34 188Q-36 179 -35 161Q-35 142 -33 136Q-31 130 -28 127Q-25 124 -22 122ZM391 119Q397 117 406 116Q415 115 423 117Q430 119 436 123Q442 127 444 132Q446 136 447 150Q447 165 446 178Q445 191 443 195Q441 200 438 203Q434 207 430 209Q427 210 413 211Q399 212 395 210Q391 209 384 204Q378 198 376 195Q375 192 375 163Q375 133 380 127Q385 121 391 119ZM179 25Q185 20 191 19Q196 17 207 17Q219 17 226 19Q233 22 236 23Q239 25 242 29Q245 32 246 37Q248 42 247 69Q246 96 243 103Q240 109 234 114Q228 118 224 119Q220 120 206 120Q191 119 186 117Q180 114 176 108Q171 102 170 97Q168 93 168 67Q168 42 171 35Q173 29 179 25Z","fingers":{"2":"M22 104Q11 101 1 101Q-8 101 -16 103Q-24 105 -32 109Q-40 113 -47 120Q-54 126 -61 136Q-67 147 -74 173Q-81 198 -83 226Q-85 254 -87 363Q-89 473 -82 576Q-76 679 -76 716Q-77 753 14 721Q105 690 102 680Q99 670 95 636Q91 602 90 545Q89 487 85 432Q82 376 80 298Q78 219 76 198Q75 178 70 161Q66 144 62 136Q58 129 45 118Q32 107 22 104Z","3":"M211 1Q196 0 183 4Q171 8 159 19Q147 29 139 43Q132 57 129 74Q125 91 120 236Q114 381 115 495Q117 610 115 634Q113 659 110 674Q107 689 204 688Q302 688 299 675Q296 661 294 641Q292 622 293 486Q293 351 292 240Q290 130 288 103Q286 77 284 66Q281 55 277 46Q273 36 263 25Q253 13 239 7Q226 1 211 1Z","4":"M412 100Q397 100 387 103Q378 106 370 111Q362 117 357 122Q352 127 346 139Q339 152 335 168Q332 184 329 221Q327 259 322 432Q316 605 314 629Q313 654 308 672Q304 689 393 718Q482 747 480 736Q479 725 479 699Q479 673 484 590Q489 506 488 356Q487 206 486 192Q485 178 480 161Q476 144 471 135Q465 125 459 119Q453 113 441 107Q428 101 412 100Z","5":"M602 296Q590 296 581 299Q572 302 561 311Q549 321 544 330Q539 339 533 355Q528 372 525 393Q522 415 519 476Q517 537 512 597Q506 657 501 685Q497 714 492 732Q487 750 562 781Q636 812 638 782Q641 753 649 702Q657 652 663 595Q669 537 671 502Q673 467 673 430Q673 394 670 375Q667 355 664 345Q661 335 657 327Q652 319 646 313Q640 307 633 303Q626 299 620 298Q614 296 602 296Z","1":"M-180 543Q-192 539 -206 539Q-220 540 -233 545Q-245 551 -254 560Q-262 570 -267 586Q-272 602 -271 621Q-271 640 -266 670Q-261 700 -260 737Q-259 774 -250 823Q-242 872 -240 935Q-239 998 -236 996Q-232 993 -158 904Q-84 815 -87 808Q-89 801 -90 772Q-90 743 -93 720Q-95 697 -105 661Q-114 624 -123 604Q-132 584 -139 574Q-147 564 -157 556Q-167 547 -180 543Z"}};
+</script>
+<script>
+(function () {
+  var R = document.documentElement, Q = new URLSearchParams(location.search);
+  var TARGETS = ['dad', 'lad', 'all', 'fall', 'add', 'fad', 'a lad', 'alfalfa'];
+  var HOME = 'asdfjkl;';
+  var STEPS = ['Tank lifted by crane', 'Lowered onto fuel tank', 'Ring bolts tight', 'Feed pipe joined', 'Sensors plugged in', 'Vent valve tested', 'Leak check passed', 'Signed off'];
+  var SCALES = [1, 1.25, 1.5, 1.75, 2];
+  var THEME = Q.get('theme') === 'light' ? 'light' : 'dark';
+  var PANEL = Q.get('panel') !== '0', KEYS = Q.get('keys') !== '0', HANDS = Q.get('hands') !== '0';
+  var LAUNCH = Q.get('launch') !== '0';   /* the launch theme: off means plain lessons and nothing about space */
+  var CHEER = Q.get('fx') !== '0';        /* the pops and sparks for correct keys */
+  var VIEW = Q.get('screen') === 'settings' ? 'settings' : 'lesson', UNLOCKED = Q.get('gate') === 'open', CONFIRM = null, SAID = '', CUR = 0;
+  var LESSONS = ["Lesson 1: F, J and Space", "Lesson 2: D and K", "Lesson 3: A and L", "Lesson 4: S and the semicolon", "Lesson 5: E and I", "Lesson 6: R and U", "Lesson 7: T and O", "Lesson 8: G and H", "Lesson 9: N and M", "Lesson 10: W and P", "Lesson 11: B and V", "Lesson 12: C and Y", "Lesson 13: X and Z", "Lesson 14: Q", "Lesson 15: Capitals, period and comma", "Lesson 16: Apostrophe, question mark and Backspace"];
+  /* Invented learners with invented progress. Nothing here is saved: a reload brings it all back. */
+  var LEARNERS = [
+    { name: 'Comet', mark: 0, done: 2, last: [25, 28], rounds: 5, keys: [['F', 19, 20], ['J', 20, 20], ['D', 18, 20], ['K', 17, 20], ['A', 10, 11], ['L', 8, 12]], tricky: ['L'], set: null },
+    { name: 'Pixel', mark: 1, done: 5, last: [30, 32], rounds: 11, keys: [['F', 20, 20], ['J', 20, 20], ['D', 19, 20], ['K', 19, 20], ['A', 18, 20], ['L', 18, 20], ['S', 18, 20], [';', 14, 20]], tricky: [';'],
+      set: { theme: 'light', scale: 1.5, keys: true, hands: false, panel: true, launch: false, cheer: true } }
+  ];
+  function panelOn() { return LAUNCH && PANEL; }
+  var SCALE = SCALES.indexOf(parseFloat(Q.get('scale'))) >= 0 ? parseFloat(Q.get('scale')) : 0;   /* 0: not chosen yet */
+  var S = { idx: 3, pos: 2, wrong: null }, NOROOM = false;
+  var ROLL = Math.max(0, parseInt(Q.get('roll'), 10) || 0);   /* correct keys in a row */
+  var CALM = !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var w = parseInt(Q.get('w'), 10), p = parseInt(Q.get('p'), 10);
+  if (w >= 1 && w <= 8) { S.idx = w - 1; S.pos = p >= 0 && p < TARGETS[w - 1].length ? p : 0; }
+  if (Q.get('state') === 'wrong') S.wrong = Q.get('wrong') === 'space' ? ' ' : 'k';
+  if (Q.get('state') === 'done') { S.idx = 8; S.pos = 0; }
+  var $main = document.getElementById('main'), $field = document.getElementById('field');
+
+  /* ---------- keyboard and hands ---------- */
+  var P = 64, KEY = 56, RAD = 9, KW = 10.75 * P;
+  var ROWS = [{ off: 0, keys: 'qwertyuiop' }, { off: 0.25, keys: 'asdfghjkl;' }, { off: 0.75, keys: 'zxcvbnm,./' }];
+  var SPACE = { x: 2.75, w: 5.5 };
+  var SQ = 0.82;            /* fingers on keys are bent, so from above they look shorter */
+  var HAND_H = 4.05 * P;    /* how much of the hands shows */
+  var FINGER = { q: 'L5', a: 'L5', z: 'L5', w: 'L4', s: 'L4', x: 'L4', e: 'L3', d: 'L3', c: 'L3', r: 'L2', f: 'L2', v: 'L2', t: 'L2', g: 'L2', b: 'L2',
+    y: 'R2', h: 'R2', n: 'R2', u: 'R2', j: 'R2', m: 'R2', i: 'R3', k: 'R3', ',': 'R3', o: 'R4', l: 'R4', '.': 'R4', p: 'R5', ';': 'R5', '/': 'R5', ' ': 'R1' };
+  var FNAME = { 1: 'thumb', 2: 'index finger', 3: 'middle finger', 4: 'ring finger', 5: 'little finger' };
+  function fingerFor(ch) { var f = FINGER[ch]; return f ? { code: f, name: (f[0] === 'L' ? 'Left ' : 'Right ') + FNAME[+f[1]] } : null; }
+
+  function keysSvg(o) {
+    var s = '';
+    ROWS.forEach(function (row, r) {
+      row.keys.split('').forEach(function (ch, i) {
+        var x = (row.off + i) * P + (P - KEY) / 2, y = r * P + (P - KEY) / 2, bump = ch === 'f' || ch === 'j';
+        s += '<g class="k' + (o.next === ch ? ' next' : '') + (o.wrong === ch ? ' wrong' : '') + '" data-k="' + ch + '"><rect x="' + x + '" y="' + y + '" width="' + KEY + '" height="' + KEY + '" rx="' + RAD + '"/>' +
+          '<text x="' + (x + KEY / 2) + '" y="' + (y + KEY / 2 - (bump ? 4 : 0)) + '">' + ch.toUpperCase() + '</text>' +
+          (bump ? '<rect class="bump" x="' + (x + KEY / 2 - 13) + '" y="' + (y + KEY - 13) + '" width="26" height="5" rx="2.5"/>' : '') + '</g>';
+      });
+    });
+    var sx = SPACE.x * P + (P - KEY) / 2, sy = 3 * P + (P - KEY) / 2, sw = SPACE.w * P - (P - KEY);
+    s += '<g class="k' + (o.next === ' ' ? ' next' : '') + (o.wrong === ' ' ? ' wrong' : '') + '" data-k=" "><rect x="' + sx + '" y="' + sy + '" width="' + sw + '" height="' + KEY + '" rx="' + RAD + '"/>' +
+      '<text class="sp" x="' + (sx + sw / 2) + '" y="' + (sy + KEY / 2) + '">SPACE</text></g>';
+    return s;
+  }
+  function handSvg(side, x, top, active) {
+    var k = P / HAND.unit, lit = active && active[0] === side ? HAND.fingers[active[1]] : '';
+    if (active && active === 'B1') lit = HAND.fingers['1'];   /* space: either thumb */
+    return '<g class="hand" data-side="' + side + '" transform="translate(' + x + ' ' + top + ') scale(' + (side === 'L' ? -k : k) + ' ' + (k * SQ) + ')">' +
+      '<path class="skin" d="' + HAND.skin + '"/>' + (lit ? '<path class="lit" fill="url(#litfade)" d="' + lit + '"/>' : '') +
+      '<path class="ink" fill-rule="evenodd" d="' + HAND.ink + '"/></g>';
+  }
+  function drawGuide(o) {
+    var top = o.keys ? 4 * P + 0.3 * P : 0;
+    var y0 = -6, y1 = (o.keys ? 4 * P : 0) + (o.hands ? (o.keys ? 0.3 * P : 0) + HAND_H : 4);
+    var s = '<svg class="kb" viewBox="-6 ' + y0 + ' ' + (KW + 12) + ' ' + (y1 - y0) + '" role="img" aria-label="' + (o.keys ? 'Keyboard' : '') + (o.keys && o.hands ? ' and ' : '') + (o.hands ? 'hands' : '') + '">';
+    if (o.hands) {
+      var fy = top + HAND_H;
+      s += '<defs><linearGradient id="hfade" gradientUnits="userSpaceOnUse" x1="0" y1="' + (fy - 0.7 * P) + '" x2="0" y2="' + fy + '"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>' +
+        '<linearGradient id="litfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset=".78" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient>' +
+        '<mask id="hmask" maskUnits="userSpaceOnUse" x="-6" y="' + (top - 6) + '" width="' + (KW + 12) + '" height="' + (HAND_H + 6) + '"><rect x="-6" y="' + (top - 6) + '" width="' + (KW + 12) + '" height="' + (HAND_H + 6) + '" fill="url(#hfade)"/></mask></defs>';
+    }
+    if (o.keys) s += keysSvg(o);
+    if (o.hands) {
+      var f = o.finger === 'R1' ? 'B1' : o.finger;
+      s += '<g mask="url(#hmask)">' + handSvg('L', 3.75 * P, top, f) + handSvg('R', 6.75 * P, top, f) + '</g>';
+    }
+    return s + '</svg>';
+  }
+
+  /* ---------- typing column ---------- */
+  function nextChar() { return TARGETS[S.idx][S.pos]; }
+  function esc(c) { return c === '<' ? '&lt;' : c === '&' ? '&amp;' : c; }
+  function wordHtml(t, pos) {
+    var h = '';
+    for (var i = 0; i < t.length; i++) {
+      var k = i < pos ? ' typed' : i === pos ? ' now' : '';
+      h += t[i] === ' ' ? '<span class="ch sp' + k + '"><span class="strut">n</span></span>' : '<span class="ch' + k + '">' + esc(t[i]) + '</span>';
+    }
+    return '<div class="word" role="img" aria-label="' + t + '. Next: ' + (t[pos] === ' ' ? 'space' : t[pos]) + '">' + h + '</div>';
+  }
+  function pips() {
+    var h = '<span class="pips" aria-hidden="true">';
+    for (var i = 0; i < 8; i++) h += '<i class="pip' + (i < S.idx ? ' done' : i === S.idx ? ' cur' : '') + '"></i>';
+    return h + '</span>';
+  }
+  function tile(k, want) {
+    return k === ' ' ? '<span class="tile wide' + (want ? ' want' : '') + '">SPACE</span>' : '<span class="tile lt' + (want ? ' want' : '') + '">' + esc(k.toUpperCase()) + '</span>';
+  }
+  function msgHtml(c) {
+    if (S.wrong) return '<p class="msg" role="status"><b>You typed</b> ' + tile(S.wrong, false) + '<b>. Try</b> ' + tile(c, true) + '<b>.</b></p>';
+    if (c === ' ') return '<p class="msg" role="status"><b>Either thumb.</b> Press the space bar.</p>';
+    var f = fingerFor(c);
+    return '<p class="msg" role="status"><b>' + f.name + '.</b>' + (HOME.indexOf(c) >= 0 ? ' It rests on <span class="lt">' + c.toUpperCase() + '</span>.' : '') + '</p>';
+  }
+  function typingView() {
+    var t = TARGETS[S.idx], c = nextChar(), nxt = TARGETS[S.idx + 1], f = fingerFor(c);
+    var h = '<div class="group"><div class="top"><p class="round"><span>Word ' + (S.idx + 1) + ' of 8</span>' + pips() + '</p>' + wordHtml(t, S.pos) +
+      '<p class="nextw">' + (nxt ? 'Next: <span class="lt">' + nxt + '</span>' : 'Last word of the round') + '</p>' + msgHtml(c) + '</div>';
+    if (KEYS || HANDS) h += '<div class="guide">' + guideHtml(HANDS) + '</div>';
+    return h + '</div>';
+  }
+  function guideHtml(hands) {
+    var c = nextChar(), f = fingerFor(c);
+    return drawGuide({ next: c, finger: f ? f.code : null, wrong: S.wrong, keys: KEYS, hands: hands });
+  }
+  function footHtml() {
+    return '<div class="foot"><span id="hint">' + (KEYS ? 'Feel for the bumps on F and J.' : '') + '</span><span>Esc: settings &nbsp;&nbsp; Return: hear the word</span></div>';
+  }
+
+  /* ---------- done ---------- */
+  function doneView() {
+    var facts = '<ul class="facts"><li>First try: 27 of 31 keys</li><li>Trickiest key: <span class="lt">L</span></li></ul>';
+    var btns = '<div class="btns"><button type="button" class="btn" id="more">One more</button><button type="button" class="btn primary is-focus" id="finish">Finish for today</button></div>';
+    if (panelOn()) return '<div class="fin"><h1>Work order 3 signed off</h1><p class="sub">Oxygen tank fitted.</p>' + facts + btns + '</div>';
+    var strip = '<div class="plain" role="img" aria-label="Lessons done: 3 of 16">';
+    for (var i = 0; i < 16; i++) strip += '<i class="' + (i < 3 ? 'done' : '') + '"></i>';
+    return '<div class="fin"><h1>Lesson 3 done</h1>' + facts + strip + '</div><p class="plaincap">3 of 16 lessons</p>' + btns + '</div>';
+  }
+
+  /* ---------- launch panel ---------- */
+  var PARTS = [[1, 'Engines', 462, 192], [2, 'Fuel tank', 402, 192], [3, 'Oxygen tank', 292, 192], [4, 'Second stage', 191, 192], [5, 'Capsule', 129, 182], [6, 'Escape tower', 88, 160]];
+  function rocket(n, finished) {
+    var st = function (i) { return i <= 2 || (i === 3 && finished) ? 'done' : i === 3 ? 'cur' : 'nb'; };
+    var s = '<svg viewBox="40 44 300 468" role="img" aria-label="Rocket, side view. Parts 1 and 2 built' + (finished ? ', part 3 built' : ', part 3 being fitted, ' + n + ' of 8 bands filled') + '. Parts ' + (finished ? '4' : '3') + ' to 6 not built.">';
+    s += '<g class="dim"><path d="M60 58 V498 M54 58 H66 M54 498 H66"/><text x="52" y="278" transform="rotate(-90 52 278)">58 m</text></g>';
+    s += '<rect class="stand" x="70" y="498" width="160" height="9" rx="1"/>';
+    s += '<g class="part done"><path class="s" d="M108 434 L78 498 H103 L108 478 Z"/><path class="s" d="M192 434 L222 498 H197 L192 478 Z"/><path class="s" d="M108 452 H192 V474 L186 482 H114 L108 474 Z"/>';
+    [124, 150, 176].forEach(function (cx) { s += '<path class="s" d="M' + (cx - 6) + ' 482 H' + (cx + 6) + ' L' + (cx + 11) + ' 498 H' + (cx - 11) + ' Z"/>'; });
+    s += '</g>';
+    var detail = function (y0, y1) {
+      return '<path class="d" d="M108 ' + (y0 + 18) + ' H192 M108 ' + (y1 - 18) + ' H192"/><rect class="d" x="176" y="' + y0 + '" width="6" height="' + (y1 - y0) + '"/><rect class="d" x="122" y="' + ((y0 + y1) / 2 - 7) + '" width="18" height="14" rx="2"/>';
+    };
+    s += '<g class="part done"><rect class="s" x="108" y="352" width="84" height="100" rx="2"/>' + detail(352, 452) + '</g>';
+    s += '<g class="part ' + st(3) + '">';
+    if (st(3) === 'cur') {
+      s += '<rect class="base" x="108" y="232" width="84" height="120"/>';
+      for (var i = 0; i < 8; i++) s += '<rect class="band' + (i < n ? ' full' : '') + '" x="108" y="' + (352 - (i + 1) * 15) + '" width="84" height="15"/>';
+      s += '<rect class="o" x="108" y="232" width="84" height="120" rx="2"/>';
+    } else s += '<rect class="s" x="108" y="232" width="84" height="120" rx="2"/>' + detail(232, 352);
+    s += '</g>';
+    s += '<g class="part nb"><rect class="s" x="108" y="150" width="84" height="82" rx="2"/><path class="l" d="M102 232 H198"/></g>';
+    s += '<g class="part nb"><path class="s" d="M108 150 H192 L171 108 H129 Z"/><circle class="s" cx="150" cy="131" r="7"/></g>';
+    s += '<g class="part nb"><path class="l" d="M140 108 V78 M160 108 V78 M140 108 H160 M140 98 H160 M140 88 H160 M140 78 H160 M140 108 L160 98 L140 88 L160 78 M160 108 L140 98 L160 88 L140 78"/><path class="s" d="M144 78 V66 L150 54 L156 66 V78 Z"/></g>';
+    PARTS.forEach(function (q) {
+      s += '<g class="lab ' + st(q[0]) + '"><circle cx="' + q[3] + '" cy="' + q[2] + '" r="3"/><line x1="' + q[3] + '" y1="' + q[2] + '" x2="210" y2="' + q[2] + '"/><text x="216" y="' + (q[2] + 5.5) + '">' + q[0] + ' ' + q[1] + '</text></g>';
+    });
+    return s + '</svg>';
+  }
+  function stepsHtml(n) {
+    var h = '<ol class="steps" aria-label="Steps of work order 3">';
+    for (var i = 0; i < 8; i++) {
+      var k = i < n ? 'done' : i === n ? 'cur' : '';
+      h += '<li class="' + k + '"' + (k === 'cur' ? ' aria-current="step"' : '') + '><svg class="bx" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/><path d="M4 8.5 7 11.5 12.5 4.5"/></svg><span class="n">0' + (i + 1) + '</span><span>' + STEPS[i] + '</span></li>';
+    }
+    return h + '</ol>';
+  }
+  function missionHtml(finished) {
+    var G = [['Build', 6], ['Pad', 2], ['Checks', 4], ['Crew and fuel', 3], ['Count', 1]], num = 0, cur = finished ? -1 : 2;
+    var h = '<div class="mission" role="img" aria-label="Mission: 16 work orders. ' + (finished ? '3 done' : '2 done, order 3 in progress') + '.">';
+    G.forEach(function (g) {
+      h += '<div class="mg" style="flex:' + g[1] + ' 1 ' + (g[1] === 1 ? '2.6rem' : '0') + ';min-width:' + (g[1] === 1 ? '2.6rem' : g[1] === 3 ? '3.4rem' : '0') + '"><div class="marks">';
+      for (var i = 0; i < g[1]; i++, num++) h += '<i class="m' + (num < 2 || (finished && num === 2) ? ' done' : num === cur ? ' cur' : '') + '"></i>';
+      h += '</div><span class="gl">' + g[0] + '</span></div>';
+    });
+    return h + '</div>';
+  }
+  function panelView() {
+    var finished = S.idx >= 8, n = Math.min(S.idx, 8);
+    return '<aside class="panel" aria-label="Launch log"><p class="plabel">Launch log</p><p class="wo">Work order 3 of 16</p><p class="pname">Oxygen tank</p>' +
+      '<div class="rk">' + rocket(n, finished) + '</div>' + stepsHtml(finished ? 8 : n) + missionHtml(finished) + '</aside>';
+  }
+
+  /* ---------- render and fit ---------- */
+  function render() {
+    if (SCALE) return draw();
+    var v = VIEW; VIEW = 'lesson'; pickScale(); VIEW = v;   /* the first size is picked on the lesson, whichever screen opens first */
+    if (v !== 'lesson') draw();
+  }
+  function draw() {
+    if (VIEW === 'settings') { $main.className = 'main nopanel setmain'; $main.innerHTML = settingsView(); syncHeader(); measure(); return true; }
+    var done = S.idx >= 8;
+    $main.className = 'main' + (panelOn() ? '' : ' nopanel');
+    $main.innerHTML = '<section class="col" aria-label="Lesson" style="--s:' + SCALE + '"><div class="stage">' + (done ? doneView() : typingView()) + '</div>' + (done ? '' : footHtml()) + '</section>' + (panelOn() ? panelView() : '');
+    syncHeader();
+    if (done) {
+      var m = document.getElementById('more'), f = document.getElementById('finish');
+      if (m) m.onclick = function () { S = { idx: 0, pos: 0, wrong: null }; render(); focusTyping(); };
+      if (f) f.focus();
+    }
+    return fit();
+  }
+  /* The keyboard and hands take their normal size times the text scale, or as much as the window leaves. */
+  function fit() {
+    var stage = document.querySelector('.stage'), top = document.querySelector('.top'), word = document.querySelector('.word');
+    var over = 0;
+    if (top) {   /* the word and its lines never run wider than the column: they scale down together */
+      top.style.fontSize = '';
+      over = top.scrollWidth / Math.max(1, stage.clientWidth);
+      if (over > 1) top.style.fontSize = 'calc(' + (0.995 / over).toFixed(4) + 'rem * var(--s,1))';
+    }
+    var squeezed = over > 1, rem = parseFloat(getComputedStyle(R).fontSize), guide = document.querySelector('.guide');
+    NOROOM = false;
+    if (guide && top) {
+      var gap = parseFloat(getComputedStyle(guide).marginTop) || 0;
+      var availH = stage.clientHeight - top.offsetHeight - gap - 2, natural = 44 * rem * SCALE;
+      var size = function () {
+        var kb = guide.querySelector('svg'), vb = kb.viewBox.baseVal, asp = vb.width / vb.height;
+        var wpx = Math.max(10 * rem, Math.min(stage.clientWidth, natural, availH * asp));
+        kb.style.width = wpx + 'px'; kb.style.height = (wpx / asp) + 'px';
+        return wpx;
+      };
+      var wpx = size();
+      /* Too little room for keys and hands together: the hands step aside and the keys take the space. */
+      if (KEYS && HANDS && wpx < 28 * rem) { guide.innerHTML = guideHtml(false); NOROOM = true; wpx = size(); }
+      if (NOROOM || wpx < natural - 0.5) squeezed = true;
+    }
+    var hint = document.getElementById('hint');
+    if (hint && NOROOM) hint.textContent = 'No room for the hands at this text size.';
+    document.getElementById('htog').querySelector('.st').textContent = HANDS ? (NOROOM ? 'No room' : 'On') : 'Off';
+    var g = document.querySelector('.group') || document.querySelector('.fin');
+    if (g && (g.offsetHeight > stage.clientHeight + 1 || g.scrollWidth > stage.clientWidth + 1)) squeezed = true;
+    measure();
+    return !squeezed;
+  }
+  /* With no size chosen yet, start at the largest step where nothing has to shrink. */
+  function pickScale() {
+    for (var i = SCALES.length - 1; i > 0; i--) { SCALE = SCALES[i]; if (draw()) return; }
+    SCALE = 1; draw();
+  }
+  function focusTyping() {
+    if (VIEW === 'settings') { var bk = document.getElementById('back'); if (bk) bk.focus(); return; }
+    if (S.idx >= 8) { var f = document.getElementById('finish'); if (f) f.focus(); }
+    else $field.focus({ preventScroll: true });
+  }
+
+  /* ---------- header ---------- */
+  var SUN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>';
+  var COMET = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="12" r="5" fill="currentColor"/><path d="M2 7h10M1 12h9M2 17h10" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+  var KEYCAP = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 15.5h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  function setTog(id, on) { var b = document.getElementById(id); b.setAttribute('aria-pressed', String(on)); b.querySelector('.st').textContent = on ? 'On' : 'Off'; }
+  function syncHeader() {
+    R.setAttribute('data-theme', THEME);
+    setTog('ktog', KEYS); setTog('htog', HANDS); setTog('ptog', PANEL);
+    var i = SCALES.indexOf(SCALE);
+    document.getElementById('smaller').disabled = i <= 0;
+    document.getElementById('larger').disabled = i >= SCALES.length - 1;
+    var tt = document.getElementById('ttog');
+    tt.innerHTML = (THEME === 'dark' ? SUN : MOON) + '<span>' + (THEME === 'dark' ? 'Light' : 'Dark') + '</span>';
+    tt.title = THEME === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme';
+    R.setAttribute('data-scale', String(SCALE));
+    document.getElementById('who').textContent = LEARNERS[CUR].name;
+    document.getElementById('mark').innerHTML = LAUNCH ? COMET : KEYCAP;
+    document.getElementById('ptog').hidden = !LAUNCH;
+    document.getElementById('stog').setAttribute('aria-pressed', String(VIEW === 'settings'));
+    R.setAttribute('data-view', VIEW); R.setAttribute('data-launch', String(LAUNCH));
+  }
+  function updateUrl() {
+    keep();
+    Q.set('launch', LAUNCH ? '1' : '0'); Q.set('fx', CHEER ? '1' : '0');
+    if (VIEW === 'settings') Q.set('screen', 'settings'); else Q.delete('screen');
+    Q.delete('gate'); Q.delete('confirm'); Q.delete('learner'); Q.delete('newname');
+    Q.set('theme', THEME); Q.set('panel', PANEL ? '1' : '0'); Q.set('keys', KEYS ? '1' : '0'); Q.set('hands', HANDS ? '1' : '0'); Q.set('scale', String(SCALE));
+    Q.delete('state'); Q.delete('w'); Q.delete('p'); Q.delete('wrong'); Q.delete('roll'); Q.delete('press'); Q.delete('fxat');
+    try { history.replaceState(null, '', '?' + Q.toString()); } catch (e) {}
+  }
+  document.querySelector('.hdr').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    var i = SCALES.indexOf(SCALE); PRESS = 0;
+    if (b.id === 'ktog') KEYS = !KEYS;
+    else if (b.id === 'htog') HANDS = !HANDS;
+    else if (b.id === 'ptog') PANEL = !PANEL;
+    else if (b.id === 'ttog') THEME = THEME === 'dark' ? 'light' : 'dark';
+    else if (b.id === 'stog') { VIEW = VIEW === 'settings' ? 'lesson' : 'settings'; CONFIRM = null; SAID = ''; UNLOCKED = false; }
+    else if (b.id === 'smaller') SCALE = SCALES[Math.max(0, i - 1)];
+    else if (b.id === 'larger') SCALE = SCALES[Math.min(SCALES.length - 1, i + 1)];
+    updateUrl(); render(); focusTyping();
+  });
+  document.addEventListener('click', function (e) { if (VIEW === 'lesson' && !e.target.closest('button')) focusTyping(); });
+
+  /* ---------- settings ----------
+     One screen for what the PRD had in three places: the pause panel, My progress and the grown-up corner.
+     Who is typing, and the first two cards, are the learner's own. The third opens by holding G for three seconds. */
+  var SHAPES = ['<circle cx="8" cy="8" r="6.5"/>', '<path d="M8 1.5 15 14.5H1Z"/>', '<rect x="2" y="2" width="12" height="12" rx="1.5"/>', '<path d="M8 1 15 8 8 15 1 8Z"/>'];
+  var LOCK = '<svg class="lm" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="var(--accent)" stroke-width="1.8"/></svg>';
+  function mark(i) { return '<svg class="lm" viewBox="0 0 16 16" aria-hidden="true">' + SHAPES[i % 4] + '</svg>'; }
+  function safe(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function snapshot() { return { theme: THEME, scale: SCALE, keys: KEYS, hands: HANDS, panel: PANEL, launch: LAUNCH, cheer: CHEER }; }
+  function keep() { if (LEARNERS[CUR]) LEARNERS[CUR].set = snapshot(); }
+  function use(i) {
+    CUR = i; var t = LEARNERS[i].set; if (!t) return;
+    THEME = t.theme; SCALE = t.scale; KEYS = t.keys; HANDS = t.hands; PANEL = t.panel; LAUNCH = t.launch; CHEER = t.cheer;
+  }
+  function row(label, desc, control) {
+    return '<div class="row"><div class="rl"><b>' + label + '</b>' + (desc ? '<span>' + desc + '</span>' : '') + '</div><div class="rc">' + control + '</div></div>';
+  }
+  function sw(act, label, on, off) {
+    return '<button type="button" class="sw" data-act="' + act + '" aria-label="' + label + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '><i></i><span>' + (on ? 'On' : 'Off') + '</span></button>';
+  }
+  function rocketLine(n) {
+    if (n >= 6) return 'All 6 parts built';
+    return n + ' of 6 parts built' + (n ? ': ' + PARTS.slice(0, n).map(function (q) { return q[1]; }).join(', ') : '');
+  }
+  function settingsView() {
+    var l = LEARNERS[CUR], n = safe(l.name), si = SCALES.indexOf(SCALE), h, i;
+    h = '<div class="set" style="--s:' + (SCALE || 1) + '"><div class="sethead"><h1>Settings</h1><div class="whobar" role="group" aria-label="Who is typing?"><span class="wl">Who is typing?</span>';
+    LEARNERS.forEach(function (x, j) { h += '<button type="button" class="b" data-act="switch:' + j + '" aria-pressed="' + (j === CUR) + '">' + mark(x.mark) + safe(x.name) + '</button>'; });
+    h += '</div><button type="button" class="b primary" id="back" data-act="back">Back to the lesson</button></div>' +
+      (SAID ? '<p class="said" role="status">' + safe(SAID) + '</p>' : '') + '<div class="cards">';
+
+    /* 1. this learner's settings */
+    h += '<section class="card" aria-label="Settings for ' + n + '"><h2>' + mark(l.mark) + '<span>Settings for ' + n + '</span></h2><p class="hint">Each learner keeps their own.</p>' +
+      row('Text size', '', '<span class="ro">Step ' + (si + 1) + ' of 5</span><span class="seg" role="group" aria-label="Text size">' +
+        '<button type="button" class="b" data-act="size-down" aria-label="Smaller text"' + (si <= 0 ? ' disabled' : '') + '><span class="sm">A</span></button>' +
+        '<button type="button" class="b" data-act="size-up" aria-label="Larger text"' + (si === SCALES.length - 1 ? ' disabled' : '') + '><span class="lg">A</span></button></span>') +
+      row('Colours', '', '<span class="seg" role="group" aria-label="Colours"><button type="button" class="b" data-act="theme-dark" aria-pressed="' + (THEME === 'dark') + '">Dark</button>' +
+        '<button type="button" class="b" data-act="theme-light" aria-pressed="' + (THEME === 'light') + '">Light</button></span>') +
+      row('Keyboard guide', 'The keyboard under the word.', sw('keys', 'Keyboard guide', KEYS)) +
+      row('Hands guide', 'The hands under the keyboard.', sw('hands', 'Hands guide', HANDS)) +
+      row('Celebrations', 'A pop for each correct key, and sparks when several are right in a row.', sw('cheer', 'Celebrations', CHEER)) +
+      row('Launch theme', 'Build a rocket, one part for each finished lesson. Off: plain lessons, with nothing about space.', sw('launch', 'Launch theme', LAUNCH)) +
+      row('Launch panel', LAUNCH ? 'The rocket beside the lesson.' : 'Comes back with the launch theme.', sw('panel', 'Launch panel', LAUNCH && PANEL, !LAUNCH)) + '</section>';
+
+    /* 2. this learner's progress: facts only, nothing timed */
+    var strip = '';
+    for (i = 0; i < 16; i++) strip += '<i class="' + (i < l.done ? 'done' : i === l.done ? 'cur' : '') + '"></i>';
+    h += '<section class="card" aria-label="Progress for ' + n + '"><h2>' + mark(l.mark) + '<span>Progress for ' + n + '</span></h2>' +
+      '<p class="bigstat"><b>' + l.done + '</b> of 16 lessons done</p><div class="plain" role="img" aria-label="' + l.done + ' of 16 lessons done">' + strip + '</div>' +
+      '<dl class="kv"><dt>Now on</dt><dd>' + LESSONS[Math.min(15, l.done)] + '</dd>' +
+      (l.last ? '<dt>Last round, first try</dt><dd>' + l.last[0] + ' of ' + l.last[1] + ' keys</dd>' : '') +
+      '<dt>Rounds finished</dt><dd>' + l.rounds + '</dd>' +
+      '<dt>Tricky keys</dt><dd>' + (l.tricky.length ? l.tricky.join(' and ') : 'None') + '</dd>' +
+      (LAUNCH ? '<dt>Rocket</dt><dd>' + rocketLine(l.done) + '</dd>' : '') + '</dl>';
+    if (l.keys.length) {
+      h += '<h3>Keys, right on the first try</h3><ul class="kbars">';
+      l.keys.forEach(function (k) {
+        h += '<li><span class="kc lt">' + safe(k[0]) + '</span><span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * k[1] / k[2]) + '%"></i></span><span class="kn">' + k[1] + ' of ' + k[2] + '</span>' +
+          (l.tricky.indexOf(k[0]) >= 0 ? '<span class="tk">Tricky</span>' : '<span></span>') + '</li>';
+      });
+      h += '</ul><p class="hint">Counted over the last 20 times each key came up. No clock anywhere.</p>';
+    } else h += '<p class="empty">The first lesson will show up here.</p>';
+    h += '</section>';
+
+    /* 3. grown-ups: learners, reset, backup */
+    h += '<section class="card" aria-label="Grown-ups">';
+    if (!UNLOCKED) {
+      h += '<h2>' + LOCK + '<span>Grown-ups</span></h2><p class="hint">Add or remove a learner, reset progress, back up.</p>' +
+        '<button type="button" class="gatebtn" id="gate" data-act="gate"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="trk" cx="24" cy="24" r="20"/><circle class="fill" cx="24" cy="24" r="20" pathLength="100"/><text x="24" y="24">G</text></svg>' +
+        '<span>Hold the <b class="lt">G</b> key for three seconds to open</span></button>' +
+        '<p class="hint">Or press and hold this button. A quick tap does nothing, so nobody opens it by accident.</p>';
+    } else {
+      h += '<div class="gh2"><h2>' + LOCK + '<span>Grown-ups</span></h2><button type="button" class="b small" data-act="lock">Lock</button></div>' +
+        '<h3>Learners on this computer</h3><ul class="learners">';
+      LEARNERS.forEach(function (x, j) {
+        var xn = safe(x.name), c = CONFIRM && CONFIRM.i === j ? CONFIRM.kind : '';
+        h += '<li><div class="lrow">' + mark(x.mark) + '<b>' + xn + '</b>' + (j === CUR ? '<span class="tag">Typing now</span>' : '') + '<span class="ln">' + x.done + ' of 16 lessons</span></div>';
+        if (c) h += '<div class="confirm" role="group" aria-label="Are you sure?"><p>' +
+          (c === 'reset' ? 'Reset progress for <b>' + xn + '</b>? ' + x.done + ' finished lessons and every key record will be erased. Settings stay. This cannot be undone.'
+                         : 'Remove <b>' + xn + '</b> from this computer? Their progress and settings go too. This cannot be undone.') +
+          '</p><div class="lbtns"><button type="button" class="b" data-act="cancel">Cancel</button><button type="button" class="b danger" data-act="do-' + c + ':' + j + '">' + (c === 'reset' ? 'Reset progress' : 'Remove ' + xn) + '</button></div></div>';
+        else h += '<div class="lbtns"><button type="button" class="b" data-act="ask-reset:' + j + '"' + (x.done || x.keys.length ? '' : ' disabled') + '>Reset progress</button>' +
+          '<button type="button" class="b" data-act="ask-remove:' + j + '"' + (LEARNERS.length > 1 ? '' : ' disabled') + '>Remove</button></div>';
+        h += '</li>';
+      });
+      h += '</ul><h3>Add a learner</h3><div class="addrow"><label for="newname">Nickname</label><input id="newname" type="text" maxlength="12" autocomplete="off" spellcheck="false" value="' + safe(Q.get('newname') || '') + '">' +
+        '<button type="button" class="b" data-act="add">Add learner</button></div><p class="hint">Up to 12 letters. There is no sign-in: learners are kept on this computer.</p>' +
+        '<h3>Backup</h3><div class="lbtns"><button type="button" class="b" data-act="backup">Save a backup file</button><button type="button" class="b" data-act="backup">Load a backup file</button></div>';
+    }
+    return h + '</section></div></div>';
+  }
+  function act(a) {
+    var q = a.split(':'), j = +q[1], x = LEARNERS[j], si = SCALES.indexOf(SCALE), focus = a, inp, nm;
+    if (q[0] === 'gate') return;   /* opens by holding, never by a tap */
+    SAID = '';
+    switch (q[0]) {
+      case 'back': VIEW = 'lesson'; CONFIRM = null; UNLOCKED = false; break;   /* leaving settings locks the grown-up card again */
+      case 'size-down': SCALE = SCALES[Math.max(0, si - 1)]; break;
+      case 'size-up': SCALE = SCALES[Math.min(SCALES.length - 1, si + 1)]; break;
+      case 'theme-dark': THEME = 'dark'; break;
+      case 'theme-light': THEME = 'light'; break;
+      case 'keys': KEYS = !KEYS; break;
+      case 'hands': HANDS = !HANDS; break;
+      case 'cheer': CHEER = !CHEER; break;
+      case 'launch': LAUNCH = !LAUNCH; break;
+      case 'panel': PANEL = !PANEL; break;
+      case 'lock': UNLOCKED = false; CONFIRM = null; focus = 'gate'; break;
+      case 'switch': if (j !== CUR) { keep(); use(j); SAID = x.name + ' is typing now.'; } break;
+      case 'ask-reset': CONFIRM = { kind: 'reset', i: j }; focus = 'cancel'; break;
+      case 'ask-remove': CONFIRM = { kind: 'remove', i: j }; focus = 'cancel'; break;
+      case 'cancel': focus = CONFIRM ? 'ask-' + CONFIRM.kind + ':' + CONFIRM.i : 'back'; CONFIRM = null; break;
+      case 'do-reset':
+        x.done = 0; x.last = null; x.rounds = 0; x.keys = []; x.tricky = []; CONFIRM = null;
+        if (j === CUR) { S = { idx: 0, pos: 0, wrong: null }; ROLL = 0; }
+        SAID = 'Progress reset for ' + x.name + '.'; focus = 'ask-remove:' + j; break;
+      case 'do-remove':
+        keep(); LEARNERS.splice(j, 1); CONFIRM = null;
+        if (CUR === j) use(0); else if (CUR > j) CUR--;
+        SAID = 'Removed ' + x.name + '.'; focus = '#newname'; break;
+      case 'add':
+        inp = document.getElementById('newname'); nm = inp ? inp.value.replace(/\s+/g, ' ').trim().slice(0, 12) : '';
+        if (!nm) { SAID = 'Type a nickname first.'; focus = '#newname'; break; }
+        LEARNERS.push({ name: nm, mark: LEARNERS.length % 4, done: 0, last: null, rounds: 0, keys: [], tricky: [], set: snapshot() });
+        Q.delete('newname'); SAID = 'Added ' + nm + '. They start with the settings on screen now.'; focus = 'switch:' + (LEARNERS.length - 1); break;
+      case 'backup': SAID = 'Backup files are coming in a later version.'; break;
+    }
+    PRESS = 0; updateUrl(); render();
+    var f = focus.charAt(0) === '#' ? document.querySelector(focus) : document.querySelector('[data-act="' + focus + '"]');
+    if (VIEW === 'settings' && f && !f.disabled) f.focus(); else focusTyping();
+  }
+  $main.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (b && !b.disabled && VIEW === 'settings') act(b.getAttribute('data-act'));
+  });
+  /* the grown-up gate: hold G, or hold the button, for three seconds */
+  var gateT = null;
+  function gateStart() {
+    var g = document.getElementById('gate');
+    if (!g || gateT || UNLOCKED || VIEW !== 'settings') return;
+    g.classList.add('holding');
+    gateT = setTimeout(function () { gateT = null; UNLOCKED = true; SAID = ''; render(); var f = document.querySelector('[data-act="lock"]'); if (f) f.focus(); }, 3000);
+  }
+  function gateStop() {
+    if (!gateT) return;
+    clearTimeout(gateT); gateT = null;
+    var g = document.getElementById('gate'); if (g) g.classList.remove('holding');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || !e.key) return;
+    if (e.key === 'Escape') {
+      e.preventDefault(); PRESS = 0; gateStop();
+      if (CONFIRM) { act('cancel'); return; }
+      VIEW = VIEW === 'settings' ? 'lesson' : 'settings'; SAID = ''; UNLOCKED = false; updateUrl(); render(); focusTyping(); return;
+    }
+    if (VIEW !== 'settings') return;
+    if (e.target.id === 'newname') { if (e.key === 'Enter') { e.preventDefault(); act('add'); } return; }
+    if (!e.repeat && e.key.toLowerCase() === 'g') gateStart();
+  });
+  document.addEventListener('keyup', function (e) { if (e.key && e.key.toLowerCase() === 'g') gateStop(); });
+  $main.addEventListener('mousedown', function (e) { if (e.target.closest('#gate')) gateStart(); });
+  document.addEventListener('mouseup', gateStop);
+  window.addEventListener('blur', gateStop);
+
+  /* ---------- typing ---------- */
+  function typeKey(k) {
+    if (k !== nextChar()) { S.wrong = k; ROLL = 0; render(); return; }   /* a wrong key ends the roll quietly */
+    var now = document.querySelector('.ch.now'), word = document.querySelector('.word');
+    var ev = { ch: k, pos: S.pos, text: TARGETS[S.idx], wordDone: false,
+               box: now && now.getBoundingClientRect(), wbox: word && word.getBoundingClientRect(),
+               font: word ? parseFloat(getComputedStyle(word).fontSize) : 80 };
+    S.wrong = null; S.pos++; ROLL++;
+    if (S.pos >= TARGETS[S.idx].length) { ev.wordDone = true; S.idx++; S.pos = 0; }
+    render(); cheer(ev);
+  }
+  $field.addEventListener('keydown', function (e) {
+    if (VIEW !== 'lesson' || S.idx >= 8 || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(TARGETS[S.idx]); speechSynthesis.cancel(); speechSynthesis.speak(u); }
+      return;
+    }
+    if (e.key.length !== 1) return;   /* Tab, Esc, arrows and the rest pass through */
+    e.preventDefault(); PRESS = 0;
+    typeKey(e.key.toLowerCase());
+  });
+
+  /* ---------- feedback for a correct key ----------
+     Every correct key: the letter pops, its key dips, its finger fades out.
+     3 in a row: a ring. 6: sparks. 12: more sparks and a second ring.
+     A finished word flies into its dot and the next slides in. No count is shown: it was too distracting.
+     It counts keys right in a row. The clock plays no part, so a slow, careful typist builds the same roll. */
+  var $fx = document.getElementById('fx'), seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function fx(tag, cls, css, html) {
+    var e = document.createElement(tag); e.className = cls; e.style.cssText = css; if (html) e.innerHTML = html;
+    e.addEventListener('animationend', function (a) { if (a.target === e) e.remove(); });
+    setTimeout(function () { e.remove(); }, 4000);
+    $fx.appendChild(e); return e;
+  }
+  function level() { return ROLL >= 12 ? 3 : ROLL >= 6 ? 2 : ROLL >= 3 ? 1 : 0; }
+  function ring(b, delay) {
+    fx('i', 'ring', 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px;animation-delay:' + delay + 'ms' + (delay ? ';opacity:0' : ''));
+  }
+  function sparks(cx, cy, n, F, reach) {
+    for (var i = 0; i < n; i++) {
+      var a = (-165 + 150 * (i + rnd() * 0.8) / n) * Math.PI / 180, d = F * reach * (0.6 + 0.55 * rnd()), z = Math.max(5, F * (0.09 + 0.09 * rnd()));
+      fx('i', 'spark' + (i % 3 === 1 ? ' t' : '') + (i % 2 ? ' c' : ''), 'left:' + cx + 'px;top:' + cy + 'px;width:' + z + 'px;height:' + z + 'px;--dx:' + (Math.cos(a) * d).toFixed(1) + 'px;--dy:' + (Math.sin(a) * d).toFixed(1) + 'px;--rot:' + Math.round(200 * rnd() - 100) + 'deg');
+    }
+  }
+  function cheer(ev) {
+    if (!CHEER) return;
+    var lv = level(), F = ev.font, b = ev.box, finished = S.idx >= 8;
+    /* in the page: the letter, the key, the finger, and the marks a finished word leaves */
+    if (!ev.wordDone) { var chs = document.querySelectorAll('.word .ch'); if (chs[ev.pos]) chs[ev.pos].classList.add('pop'); }
+    Array.prototype.forEach.call(document.querySelectorAll('.guide .k'), function (g) { if (g.getAttribute('data-k') === ev.ch) g.classList.add('hit'); });
+    var f = FINGER[ev.ch];
+    if (f && !CALM) Array.prototype.forEach.call(document.querySelectorAll('.guide .hand'), function (h) {
+      if (ev.ch !== ' ' && h.getAttribute('data-side') !== f[0]) return;
+      var t = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      t.setAttribute('class', 'tap'); t.setAttribute('d', HAND.fingers[f[1]]); t.setAttribute('fill', 'url(#litfade)');
+      h.insertBefore(t, h.querySelector('.ink'));
+    });
+    if (ev.wordDone) {
+      var pp = document.querySelectorAll('.pip'), ticks = document.querySelectorAll('.steps li.done'), bands = document.querySelectorAll('.band.full'), w = document.querySelector('.word'), fin = document.querySelector('.fin');
+      if (pp[S.idx - 1]) pp[S.idx - 1].classList.add('pop');
+      if (ticks.length) ticks[ticks.length - 1].classList.add('newtick');
+      if (bands.length && !finished) bands[bands.length - 1].classList.add('fresh');
+      if (w) w.classList.add('enter');
+      if (fin) fin.classList.add('rise');
+    }
+    if (CALM || !b) return;
+    /* over the page: these carry on while the next key is typed */
+    var cx = b.left + b.width / 2;
+    if (lv >= 1) ring(b, 0);
+    if (lv >= 3) ring(b, 110);
+    if (lv >= 2) sparks(cx, b.top + b.height * 0.3, lv === 3 ? 10 : 6, F, lv === 3 ? 1.05 : 0.8);
+    if (ev.wordDone && ev.wbox) {
+      var wb = ev.wbox, g = '';
+      for (var i = 0; i < ev.text.length; i++) g += ev.text[i] === ' ' ? '<span class="ch sp typed"><span class="strut">n</span></span>' : '<span class="ch typed">' + esc(ev.text[i]) + '</span>';
+      var dot = document.querySelectorAll('.pip')[S.idx - 1], to = '';
+      if (dot) { var db = dot.getBoundingClientRect(); to = ';--gx:' + (db.left + db.width / 2 - wb.left - wb.width / 2).toFixed(1) + 'px;--gy:' + (db.top + db.height / 2 - wb.top - wb.height / 2).toFixed(1) + 'px;--gs:' + Math.max(0.08, db.width / wb.width).toFixed(3); }
+      fx('div', 'word ghost', 'left:' + wb.left + 'px;top:' + wb.top + 'px;width:' + wb.width + 'px;font-size:' + F + 'px' + to, g);
+      sparks(wb.left + wb.width / 2, wb.top + wb.height * 0.35, finished ? 16 : 8, F, finished ? 1.5 : 1.1);
+    }
+  }
+
+  $field.addEventListener('input', function () { $field.value = ''; });
+
+  /* ---------- overflow readout, for checking stills ---------- */
+  function measure() {
+    var d = document.documentElement, st = document.querySelector('.stage'), g = document.querySelector('.group') || document.querySelector('.fin');
+    d.dataset.overflowx = String(d.scrollWidth > d.clientWidth);
+    d.dataset.overflowy = String(d.scrollHeight > d.clientHeight);
+    d.dataset.inner = window.innerWidth + 'x' + window.innerHeight;
+    d.dataset.groupfits = st && g ? String(g.offsetHeight <= st.clientHeight + 1 && g.scrollWidth <= st.clientWidth + 1) : 'none';
+    var kb = document.querySelector('.guide svg');
+    d.dataset.keypitch = kb ? String(Math.round(kb.getBoundingClientRect().width / (KW + 12) * P)) : 'none';
+    d.dataset.noroom = String(NOROOM);
+    d.dataset.setscroll = VIEW === 'settings' ? String($main.scrollHeight > $main.clientHeight + 1) : 'none';
+    var pn = document.querySelector('.panel');
+    d.dataset.panelscroll = pn ? String(pn.scrollHeight > pn.clientHeight + 1) : 'none';
+  }
+  /* hooks for stills: press=N types N correct keys, fxat=MS stops every effect at that moment.
+     Headless Chrome resizes the window as it takes a still, which redraws the page, so the hook replays after a resize. */
+  var PRESS = parseInt(Q.get('press'), 10) || 0, FXAT = parseFloat(Q.get('fxat')), S0 = JSON.stringify(S), ROLL0 = ROLL;
+  function stillHook() {
+    if (!PRESS) return;
+    S = JSON.parse(S0); ROLL = ROLL0; seed = 7; $fx.innerHTML = ''; draw();
+    for (var n = PRESS; n > 0 && S.idx < 8; n--) typeKey(nextChar());
+    if (FXAT >= 0) requestAnimationFrame(function () {
+      var seen = document.getAnimations();
+      R.dataset.fx = seen.map(function (a) { return (a.animationName || '?') + '@' + Math.round(a.currentTime); }).join(' ');
+      seen.forEach(function (a) { a.pause(); a.currentTime = FXAT; });
+    });
+  }
+  window.addEventListener('resize', function () { if (SCALE) draw(); stillHook(); });
+  window.addEventListener('load', function () { if (SCALE) draw(); stillHook(); });
+  if (Q.get('learner') === 'pixel') use(1);
+  (function () { var c = (Q.get('confirm') || '').split(':'); if ((c[0] === 'reset' || c[0] === 'remove') && LEARNERS[+c[1]]) CONFIRM = { kind: c[0], i: +c[1] }; })();
+  render();
+  focusTyping();
+})();
+</script>
+</body>
+</html>
