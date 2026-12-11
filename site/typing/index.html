@@ -316,6 +316,9 @@ html[data-theme=dark][data-launch=false]{
 .gatebtn.holding .fill{animation:gate 3s linear forwards}
 @keyframes gate{to{stroke-dashoffset:0}}
 .gatebtn text{fill:var(--text);font-family:var(--letters);font-size:19px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.who .beta{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;color:var(--accent);border:.1rem solid currentColor;border-radius:1rem;padding:.12rem .5rem}
+.who{overflow:hidden}.who .name{flex:none}.who .lesson{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (forced-colors:active){.who .beta{color:CanvasText}}
 </style>
 </head>
 <body>
@@ -323,7 +326,7 @@ html[data-theme=dark][data-launch=false]{
   <header class="hdr"><div class="in">
     <div class="who">
       <span id="mark"></span>
-      <span class="name" id="who">Comet</span><span class="lesson">Lesson 3: A and L</span>
+      <span class="name" id="who">Comet</span><span class="lesson">Lesson 3: A and L</span><span class="beta">Beta</span>
     </div>
     <div class="tools">
       <button type="button" class="b tog" id="ktog" aria-pressed="true">Keys <span class="st">On</span></button>
