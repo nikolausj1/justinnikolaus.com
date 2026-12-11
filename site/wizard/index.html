@@ -6,7 +6,7 @@
 <title>Wizard Keeper - Scorekeeper for the card game Wizard</title>
 <meta name="description" content="Wizard Keeper is an iPhone and iPad scorekeeper for the card game Wizard. It tracks bids, tricks and scores, and an announcer calls the standings after each round.">
 <link rel="canonical" href="https://justinnikolaus.com/wizard/">
-<link rel="icon" href="assets/wizard-keeper-icon.webp">
+<link rel="icon" href="assets/wizard-scorekeeper-icon.webp">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -22,7 +22,7 @@
     margin: 0 auto;
     padding: 48px 22px 96px;
   }
-  a { color: #B39DFF; text-decoration: none; }
+  a { color: #FEB701; text-decoration: none; }
   a:hover, a:focus { text-decoration: underline; }
   header { margin-bottom: 8px; }
   h1 {
@@ -61,8 +61,8 @@
   }
   .nav a.active {
     color: #FAFAFB;
-    border-color: rgba(179,157,255,0.6);
-    background: rgba(124,92,255,0.12);
+    border-color: rgba(254,183,1,0.6);
+    background: rgba(254,183,1,0.12);
   }
   .app-head {
     display: flex;
@@ -72,9 +72,23 @@
   }
   .app-head img { flex: none; border-radius: 22.5%; }
   .app-head .meta { margin: 0; }
+  .store { margin: 0 0 16px; }
+  .store a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    background: #FEB701;
+    color: #0B0B0D;
+    font-weight: 700;
+  }
+  .store a:hover, .store a:focus { text-decoration: none; background: #FFCC54; }
+  .store a:focus-visible { outline: 3px solid #FAFAFB; outline-offset: 3px; }
   .callout {
-    background: rgba(124,92,255,0.10);
-    border: 1px solid rgba(124,92,255,0.35);
+    background: rgba(254,183,1,0.10);
+    border: 1px solid rgba(254,183,1,0.35);
     border-radius: 10px;
     padding: 16px 18px;
     margin: 0 0 32px;
@@ -110,7 +124,7 @@
 </nav>
 
 <header class="app-head">
-  <img src="assets/wizard-keeper-icon.webp" width="72" height="72" alt="Wizard Keeper app icon">
+  <img src="assets/wizard-scorekeeper-icon.webp" width="72" height="72" alt="Wizard Keeper app icon">
   <div>
     <h1>Wizard Keeper</h1>
     <p class="meta">Scorekeeper for the card game Wizard &middot; iPhone and iPad</p>
@@ -125,6 +139,7 @@
 <p>
   The announcer uses insult humor and mild language, so the app is rated 13+.
 </p>
+<p class="store"><a href="https://apps.apple.com/us/app/wizard-scorekeeper-announcer/id6845878308">Get it free on the App Store <span aria-hidden="true">&#8599;</span></a></p>
 
 <h2>Your data stays on your device</h2>
 <p>
