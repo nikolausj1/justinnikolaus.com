@@ -47,6 +47,11 @@
       "statusCode": 301
     },
     {
+      "source": "/wizard",
+      "destination": "/wizard/",
+      "statusCode": 301
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
