@@ -16,15 +16,14 @@
   if (t === 'light') r.setAttribute('data-theme', 'light');
 })();
 </script>
-  <script type="module" crossorigin src="/typing/assets/index-VuX1mF4y.js"></script>
-  <link rel="stylesheet" crossorigin href="/typing/assets/index-i9-yJSdO.css">
+  <script type="module" crossorigin src="/typing/assets/index-D6tubnC4.js"></script>
+  <link rel="stylesheet" crossorigin href="/typing/assets/index-DTDFwJLg.css">
 </head>
 <body>
 <div class="app">
   <header class="hdr"><div class="in">
     <div class="who">
-      <span id="mark"></span>
-      <span class="name wm" id="who">Space Bar</span><span class="beta">Beta</span><span class="lesson" id="where"></span>
+      <button type="button" class="homelink" id="homelink" aria-label="Space Bar: go to Home" title="Home"><span id="mark"></span><span class="name wm" id="who">Space Bar</span></button><span class="beta">Beta</span><span class="lesson" id="where"></span>
     </div>
     <div class="tools">
       <button type="button" class="b tog" id="ktog" aria-pressed="true" hidden>Keys <span class="st">On</span></button>
@@ -49,6 +48,7 @@
   </div></header>
   <main class="main" id="main"></main>
 </div>
+<dialog class="setdlg" id="setdlg" aria-labelledby="sethd"></dialog>
 <div id="fx" aria-hidden="true"></div>
 <input class="field" id="field" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here">
 <input id="loadfile" type="file" accept=".json,application/json" hidden>
