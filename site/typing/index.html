@@ -16,15 +16,15 @@
   if (t === 'light') r.setAttribute('data-theme', 'light');
 })();
 </script>
-  <script type="module" crossorigin src="/typing/assets/index-iNu1EhPr.js"></script>
-  <link rel="stylesheet" crossorigin href="/typing/assets/index-CHMMGJQF.css">
+  <script type="module" crossorigin src="/typing/assets/index-BvVnUFP_.js"></script>
+  <link rel="stylesheet" crossorigin href="/typing/assets/index-ORudJd5J.css">
 </head>
 <body>
 <div class="app">
   <header class="hdr"><div class="in">
     <div class="who">
       <span id="mark"></span>
-      <span class="name wm" id="who">Space Bar</span><span class="lesson" id="where"></span> <span class="beta">Beta</span>
+      <span class="name wm" id="who">Space Bar</span><span class="beta">Beta</span><span class="lesson" id="where"></span>
     </div>
     <div class="tools">
       <button type="button" class="b tog" id="ktog" aria-pressed="true" hidden>Keys <span class="st">On</span></button>
@@ -36,6 +36,15 @@
       </span>
       <button type="button" class="b" id="ttog"></button>
       <button type="button" class="b" id="stog" aria-pressed="false" title="Settings (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9.5M18.5 7H20M4 12h2.5M11.5 12H20M4 17h11.5"/><circle cx="16" cy="7" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="18" cy="17" r="2.4"/></svg><span class="lbl">Settings</span></button>
+      <div class="me" id="me" hidden>
+        <button type="button" class="b mebtn" id="mebtn" aria-haspopup="true" aria-expanded="false" aria-controls="memenu"><span id="memark"></span><span class="mename" id="mename"></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button>
+        <div class="memenu" id="memenu" hidden>
+          <p class="mehead" id="mehead"></p>
+          <button type="button" class="mi" data-act="progress">My progress</button>
+          <button type="button" class="mi" data-act="switch">Switch learner</button>
+          <button type="button" class="mi" data-act="newlearner">Add a learner</button>
+        </div>
+      </div>
     </div>
   </div></header>
   <main class="main" id="main"></main>
