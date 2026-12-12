@@ -102,6 +102,10 @@
       "destination": "https://secretsanta.relay-proof.workers.dev/secretsanta/$1"
     },
     {
+      "source": "/typing/api/(.*)",
+      "destination": "https://spacebar.relay-proof.workers.dev/typing/api/$1"
+    },
+    {
       "source": "/card",
       "destination": "https://birthday-card.relay-proof.workers.dev/card"
     },
@@ -119,6 +123,15 @@
     }
   ],
   "headers": [
+    {
+      "source": "/typing/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
     {
       "source": "/.well-known/apple-app-site-association",
       "headers": [{ "key": "Content-Type", "value": "application/json" }]
